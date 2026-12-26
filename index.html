@@ -6,31 +6,68 @@
   <title>MAW III - Monkeyzada Anime Awards 26</title>
   <style>
     :root {
-      --bg: #0c0e16;
-      --surface: #151926;
-      --surface-2: #1e2436;
+      --bg: #090b12;
+      --surface: rgba(18, 22, 35, 0.94);
+      --surface-solid: #141826;
+      --surface-2: rgba(33, 39, 59, 0.95);
       --gold: #f5b942;
+      --gold-bright: #ffe08a;
       --silver: #cbd5e1;
       --bronze: #cd7f32;
       --gold-soft: rgba(245, 185, 66, 0.14);
       --text: #f3f4f6;
       --muted: #9ca3af;
-      --border: #2b3248;
+      --border: rgba(148, 163, 184, 0.18);
       --ok: #22c55e;
       --warn: #f97316;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1b2033 0%, var(--bg) 55%);
+      background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 75% 45% at 50% -5%, rgba(245, 185, 66, 0.18), transparent 65%),
+        radial-gradient(circle at 12% 35%, rgba(56, 189, 248, 0.11), transparent 45%),
+        radial-gradient(circle at 88% 75%, rgba(168, 85, 247, 0.12), transparent 50%),
+        linear-gradient(180deg, #0d101b 0%, #080a10 100%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -12%;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(245, 185, 66, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245, 185, 66, 0.045) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 25%, transparent 85%);
+      animation: gridDrift 26s linear infinite;
+      will-change: transform;
+    }
+
+    @keyframes gridDrift {
+      0% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(-28px, -18px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
     }
 
     .hidden { display: none !important; }
 
-    /* Top bar de áudio */
     .audio-bar {
       position: fixed;
       top: 14px;
@@ -38,11 +75,11 @@
       z-index: 40;
       display: flex;
       gap: 8px;
-      background: rgba(21, 25, 38, 0.92);
-      border: 1px solid var(--border);
+      background: rgba(16, 20, 32, 0.94);
+      border: 1px solid rgba(245, 185, 66, 0.28);
       padding: 6px 10px;
       border-radius: 999px;
-      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
     .pill-btn {
       background: var(--surface-2);
@@ -53,6 +90,7 @@
       cursor: pointer;
       font-size: 0.92rem;
       font-weight: 600;
+      transition: border-color 0.16s, color 0.16s, transform 0.16s;
     }
     .audio-bar .pill-btn {
       background: transparent;
@@ -63,13 +101,10 @@
     .pill-btn:hover:not(:disabled), .pill-btn.active {
       border-color: var(--gold);
       color: var(--gold);
+      transform: translateY(-1px);
     }
-    .pill-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+    .pill-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    /* Tela Inicial */
     .intro-screen {
       min-height: 100vh;
       display: flex;
@@ -81,11 +116,11 @@
       max-width: 720px;
       width: 100%;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 36px 28px;
+      border: 1px solid rgba(245, 185, 66, 0.25);
+      border-radius: 22px;
+      padding: 38px 30px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
     .badge {
       display: inline-block;
@@ -100,21 +135,27 @@
       text-transform: uppercase;
       margin-bottom: 14px;
     }
+    .intro-trophy {
+      width: 74px;
+      height: 92px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 0 20px rgba(245, 185, 66, 0.45));
+    }
     .intro-card h1 {
       font-size: clamp(1.85rem, 4.5vw, 2.8rem);
-      color: var(--gold);
+      background: linear-gradient(135deg, #fff1ba 0%, var(--gold) 55%, #c98612 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       margin-bottom: 12px;
     }
-    .intro-card p {
-      color: var(--muted);
-      line-height: 1.6;
-      margin-bottom: 16px;
-    }
+    .intro-card p { color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
     .rules {
       text-align: left;
-      background: var(--bg);
+      background: rgba(9, 11, 18, 0.78);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 16px 20px;
       margin: 20px 0 26px;
       display: grid;
@@ -122,11 +163,11 @@
       font-size: 0.92rem;
     }
     .btn-gold {
-      background: var(--gold);
+      background: linear-gradient(135deg, #ffd466 0%, var(--gold) 60%, #d89316 100%);
       color: #111;
       border: none;
       padding: 12px 24px;
-      border-radius: 10px;
+      border-radius: 11px;
       font-weight: 800;
       font-size: 1rem;
       cursor: pointer;
@@ -135,69 +176,58 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+      box-shadow: 0 10px 28px rgba(245, 185, 66, 0.24);
+      transition: transform 0.16s, filter 0.16s;
     }
-    .btn-gold:hover { filter: brightness(1.06); }
+    .btn-gold:hover { filter: brightness(1.06); transform: translateY(-1px); }
 
-    /* App de Votação - Layout amplo / Ultrawide */
-    .app {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 64px 24px 88px;
-    }
-    @media (min-width: 1440px) {
-      .app { max-width: 1500px; }
-    }
+    .app { max-width: 1360px; margin: 0 auto; padding: 68px 24px 92px; }
+    @media (min-width: 1440px) { .app { max-width: 1520px; } }
 
     .event-header {
-      margin-bottom: 18px;
-      padding: 8px 12px;
+      margin-bottom: 24px;
+      padding: 18px 24px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 18px;
       text-align: center;
-      gap: 4px;
+      position: relative;
+      background: linear-gradient(90deg, transparent 0%, rgba(245, 185, 66, 0.08) 50%, transparent 100%);
+      border-top: 1px solid rgba(245, 185, 66, 0.22);
+      border-bottom: 1px solid rgba(245, 185, 66, 0.22);
+    }
+    .oscar-trophy {
+      width: 50px;
+      height: 64px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 14px rgba(245, 185, 66, 0.42));
+    }
+    .event-title-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .event-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      opacity: 0.85;
     }
     .event-header h1 {
-      font-size: clamp(1.6rem, 3.2vw, 2.35rem);
-      color: var(--gold);
-      letter-spacing: 0.02em;
-    }
-    .status-text { font-size: 0.85rem; color: var(--muted); }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 20px;
-    }
-    .tab {
-      white-space: nowrap;
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 10px 15px;
-      border-radius: 9px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-    .tab.active {
-      background: var(--gold);
-      color: #111;
-      border-color: var(--gold);
+      font-size: clamp(1.55rem, 3.3vw, 2.45rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      background: linear-gradient(180deg, #fff5cc 0%, var(--gold) 55%, #b9780c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .workspace {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 330px;
+      grid-template-columns: minmax(0, 1fr) 340px;
       gap: 24px;
       align-items: start;
     }
-    @media (max-width: 980px) {
-      .workspace { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 980px) { .workspace { grid-template-columns: 1fr; } }
 
     .cat-header {
       display: flex;
@@ -206,39 +236,22 @@
       flex-wrap: wrap;
       gap: 14px;
       margin-bottom: 18px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
     }
-    .cat-title-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-width: 780px;
-    }
-    .cat-title-row {
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .cat-header h2 {
-      font-size: clamp(1.7rem, 3vw, 2.25rem);
-      color: var(--text);
-      line-height: 1.15;
-    }
+    .cat-title-group { display: flex; flex-direction: column; gap: 6px; max-width: 780px; }
+    .cat-title-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; }
+    .cat-header h2 { font-size: clamp(1.65rem, 3vw, 2.2rem); color: var(--text); line-height: 1.15; }
     .cat-header span { color: var(--muted); font-size: 0.92rem; }
-    .cat-desc {
-      color: var(--muted);
-      font-size: 0.98rem;
-      line-height: 1.5;
-      white-space: pre-line;
-    }
+    .cat-desc { color: var(--muted); font-size: 0.98rem; line-height: 1.5; white-space: pre-line; }
 
     .view-toggle {
       display: inline-flex;
-      background: var(--surface);
+      background: rgba(9, 11, 18, 0.78);
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 3px;
       gap: 3px;
     }
@@ -252,35 +265,29 @@
       font-size: 0.84rem;
       font-weight: 700;
     }
-    .view-btn.active {
-      background: var(--gold);
-      color: #111;
-    }
+    .view-btn.active { background: var(--gold); color: #111; }
 
-    /* Modo Lista */
-    .list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .list { display: flex; flex-direction: column; gap: 12px; }
     .item {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 14px 18px;
       display: flex;
       align-items: center;
       gap: 16px;
       cursor: grab;
-      transition: border-color 0.15s;
+      transition: border-color 0.16s, transform 0.16s, box-shadow 0.16s;
     }
-    .item:hover { border-color: rgba(245, 185, 66, 0.45); }
+    .item:hover {
+      border-color: rgba(245, 185, 66, 0.45);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    }
+    .item.pos-1 { border-color: rgba(245, 185, 66, 0.45); box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.12); }
     .item.dragging { opacity: 0.45; border-color: var(--gold); }
 
-    .rank-wrap {
-      position: relative;
-      flex-shrink: 0;
-    }
+    .rank-wrap { position: relative; flex-shrink: 0; }
     .rank {
       width: 40px;
       height: 40px;
@@ -294,36 +301,23 @@
       font-size: 1rem;
       transition: transform 0.12s, border-color 0.12s;
     }
-    .rank-wrap:hover .rank {
-      border-color: var(--gold);
-      transform: scale(1.06);
-    }
+    .rank-wrap:hover .rank { border-color: var(--gold); transform: scale(1.06); }
     .item.pos-1 .rank { background: var(--gold); color: #111; border-color: var(--gold); }
     .item.pos-2 .rank { background: var(--silver); color: #111; border-color: var(--silver); }
     .item.pos-3 .rank { background: var(--bronze); color: #111; border-color: var(--bronze); }
-    .rank-select {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-      width: 100%;
-      height: 100%;
-    }
+    .rank-select { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
 
     .thumb, .thumb-media {
       width: 68px;
       height: 92px;
       border-radius: 9px;
       object-fit: cover;
-      background: var(--surface-2);
+      background: var(--surface-solid);
       border: 1px solid var(--border);
       flex-shrink: 0;
       cursor: zoom-in;
     }
-    .thumb.thumb-video, .thumb-media.thumb-video {
-      width: 132px;
-      height: 74px;
-    }
+    .thumb.thumb-video, .thumb-media.thumb-video { width: 132px; height: 74px; }
     .meta { flex: 1; min-width: 0; }
     .title { font-weight: 700; font-size: 1.08rem; line-height: 1.3; }
     .sub { color: var(--muted); font-size: 0.86rem; margin-top: 4px; }
@@ -338,6 +332,11 @@
       font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
     }
     .yt-btn:hover { background: rgba(239, 68, 68, 0.28); }
     .yt-btn.disabled { opacity: 0.45; pointer-events: none; }
@@ -355,46 +354,15 @@
     }
     .arrow-btn:hover { border-color: var(--gold); color: var(--gold); }
 
-    /* Modo Grade */
-    .list.grid-view {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
-      gap: 16px;
-    }
-    .list.grid-view .item {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 12px;
-      padding: 14px;
-    }
-    .grid-top {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-    }
-    .list.grid-view .thumb, .list.grid-view .thumb-media {
-      width: 96px;
-      height: 132px;
-    }
-    .list.grid-view .thumb.thumb-video, .list.grid-view .thumb-media.thumb-video {
-      width: 156px;
-      height: 88px;
-    }
-    .list.grid-view .actions-col {
-      justify-content: space-between;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-    }
-    .list.grid-view .arrows {
-      flex-direction: row;
-      gap: 6px;
-    }
-    .list.grid-view .arrow-btn {
-      width: 42px;
-      height: 30px;
-    }
+    .list.grid-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 16px; }
+    .list.grid-view .item { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; }
+    .grid-top { display: flex; gap: 12px; align-items: flex-start; }
+    .list.grid-view .thumb, .list.grid-view .thumb-media { width: 96px; height: 132px; }
+    .list.grid-view .thumb.thumb-video, .list.grid-view .thumb-media.thumb-video { width: 156px; height: 88px; }
+    .list.grid-view .actions-col { justify-content: space-between; border-top: 1px solid var(--border); padding-top: 10px; }
+    .list.grid-view .arrows { flex-direction: row; gap: 6px; }
+    .list.grid-view .arrow-btn { width: 42px; height: 30px; }
 
-    /* Card de mensagem final */
     .message-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -404,15 +372,11 @@
       flex-direction: column;
       gap: 14px;
     }
-    .message-card label {
-      font-weight: 700;
-      color: var(--gold);
-      font-size: 1rem;
-    }
+    .message-card label { font-weight: 700; color: var(--gold); font-size: 1rem; }
     .message-card textarea {
       width: 100%;
       min-height: 160px;
-      background: var(--bg);
+      background: rgba(9, 11, 18, 0.78);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
@@ -422,75 +386,52 @@
       line-height: 1.5;
       resize: vertical;
     }
-    .message-card textarea:focus {
-      outline: none;
-      border-color: var(--gold);
-    }
+    .message-card textarea:focus { outline: none; border-color: var(--gold); }
     .message-preview {
-      background: var(--bg);
+      background: rgba(9, 11, 18, 0.65);
       border: 1px dashed rgba(245, 185, 66, 0.45);
       border-radius: 12px;
       padding: 16px;
     }
-    .message-preview-author {
-      font-weight: 800;
-      color: var(--gold);
-      font-size: 1rem;
-    }
-    .message-preview-quote {
-      color: var(--text);
-      margin-top: 6px;
-      white-space: pre-line;
-      line-height: 1.45;
-    }
+    .message-preview-author { font-weight: 800; color: var(--gold); font-size: 1rem; }
+    .message-preview-quote { color: var(--text); margin-top: 6px; white-space: pre-line; line-height: 1.45; }
 
-    /* Sidebar lateral direita */
-    .sidebar {
-      position: sticky;
-      top: 72px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+    .sidebar { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 16px; }
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 16px;
     }
-    .panel h3 {
-      font-size: 0.96rem;
-      color: var(--gold);
-      margin-bottom: 10px;
-    }
+    .panel h3 { font-size: 0.96rem; color: var(--gold); margin-bottom: 10px; }
     .podium-item {
       display: flex;
       align-items: center;
       gap: 10px;
       padding: 8px 10px;
       border-radius: 9px;
-      background: var(--bg);
+      background: rgba(9, 11, 18, 0.7);
       border: 1px solid var(--border);
       margin-bottom: 8px;
       font-size: 0.88rem;
     }
     .podium-item:last-child { margin-bottom: 0; }
-    .podium-pos {
-      font-weight: 800;
-      color: var(--gold);
-      min-width: 24px;
-    }
+    .podium-pos { font-weight: 800; color: var(--gold); min-width: 24px; }
     .quick-cats {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 320px;
+      max-height: 440px;
       overflow-y: auto;
       padding-right: 4px;
     }
+    .quick-cats::-webkit-scrollbar { width: 6px; }
+    .quick-cats::-webkit-scrollbar-thumb { background: rgba(245, 185, 66, 0.28); border-radius: 999px; }
+    .quick-row { display: flex; align-items: stretch; gap: 5px; }
     .quick-btn {
+      flex: 1;
       text-align: left;
-      background: var(--bg);
+      background: rgba(9, 11, 18, 0.72);
       color: var(--muted);
       border: 1px solid var(--border);
       padding: 8px 10px;
@@ -500,43 +441,58 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      min-width: 0;
     }
+    .quick-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .quick-btn.active {
       color: var(--gold);
       border-color: var(--gold);
       background: var(--gold-soft);
       font-weight: 700;
     }
-    .quick-btn.done::after {
-      content: "✓";
-      color: var(--ok);
+    .status-toggle-btn {
+      width: 34px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(9, 11, 18, 0.78);
+      cursor: pointer;
+      font-size: 0.88rem;
       font-weight: 800;
+      display: grid;
+      place-items: center;
+      transition: border-color 0.14s, transform 0.14s;
     }
+    .status-toggle-btn:hover { transform: scale(1.05); }
+    .status-toggle-btn.done {
+      color: var(--ok);
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.12);
+    }
+    .status-toggle-btn.pending {
+      color: var(--gold-bright);
+      border-color: rgba(245, 185, 66, 0.42);
+      background: rgba(245, 185, 66, 0.12);
+    }
+    .status-hint { font-size: 0.76rem; color: var(--muted); margin-top: 8px; line-height: 1.35; }
 
-    /* Mini-galeria de pódio na barra de baixo */
     .bottom-dock {
       margin-top: 26px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 16px 18px;
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
-    .podium-gallery {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-    @media (max-width: 720px) {
-      .podium-gallery { grid-template-columns: 1fr; }
-    }
+    .podium-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 720px) { .podium-gallery { grid-template-columns: 1fr; } }
     .podium-card {
       display: flex;
       align-items: center;
       gap: 12px;
-      background: var(--bg);
+      background: rgba(9, 11, 18, 0.72);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -552,25 +508,12 @@
       flex-shrink: 0;
       border: 1px solid var(--border);
     }
-    .podium-card.video-mode img, .podium-card.video-mode video {
-      width: 88px;
-      height: 50px;
-    }
-    .podium-medal {
-      font-size: 0.78rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
+    .podium-card.video-mode img, .podium-card.video-mode video { width: 88px; height: 50px; }
+    .podium-medal { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
     .podium-card.gold .podium-medal { color: var(--gold); }
     .podium-card.silver .podium-medal { color: var(--silver); }
     .podium-card.bronze .podium-medal { color: var(--bronze); }
-    .podium-name {
-      font-size: 0.92rem;
-      font-weight: 700;
-      margin-top: 2px;
-      line-height: 1.25;
-    }
+    .podium-name { font-size: 0.92rem; font-weight: 700; margin-top: 2px; line-height: 1.25; }
 
     .footer-bar {
       display: flex;
@@ -582,7 +525,7 @@
       padding-top: 14px;
     }
     .voter-inline input {
-      background: var(--bg);
+      background: rgba(9, 11, 18, 0.78);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 10px 13px;
@@ -594,47 +537,35 @@
     .msg.ok { color: var(--ok); }
     .msg.warn { color: var(--warn); }
 
-    /* Hover preview flutuante da imagem */
     .hover-preview {
       position: fixed;
       z-index: 60;
       pointer-events: none;
       width: 270px;
-      background: var(--surface);
+      background: var(--surface-solid);
       border: 1px solid var(--gold);
       border-radius: 14px;
       padding: 8px;
-      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.75);
     }
-    .hover-preview.video-mode {
-      width: 360px;
-    }
-    .hover-preview img, .hover-preview video {
+    .hover-preview.video-mode { width: 360px; }
+    .hover-preview img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 10px; display: block; }
+    .hover-preview video {
       width: 100%;
       max-height: 360px;
-      object-fit: cover;
+      object-fit: contain;
+      background: #000;
       border-radius: 10px;
       display: block;
     }
-    .hover-preview.video-mode img {
-      aspect-ratio: 16 / 9;
-      max-height: none;
-    }
-    .hover-preview .caption {
-      margin-top: 8px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--gold);
-      text-align: center;
-    }
+    .hover-preview.video-mode img { aspect-ratio: 16 / 9; max-height: none; }
+    .hover-preview .caption { margin-top: 8px; font-size: 0.88rem; font-weight: 700; color: var(--gold); text-align: center; }
 
-    /* Modal de Vídeo / Mídia */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 80;
       background: rgba(5, 7, 12, 0.84);
-      backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -642,8 +573,8 @@
     }
     .modal-card {
       width: 100%;
-      max-width: 560px;
-      background: var(--surface);
+      max-width: 820px;
+      background: var(--surface-solid);
       border: 1px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
@@ -669,44 +600,7 @@
       cursor: pointer;
       font-weight: 700;
     }
-    .modal-body {
-      padding: 24px 22px 28px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
-    .video-frame-wrap {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-    .video-frame-wrap iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-    }
-    .modal-thumb {
-      width: 150px;
-      height: 205px;
-      object-fit: cover;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-    .modal-thumb.video-mode {
-      width: 320px;
-      height: 180px;
-    }
-    .modal-note {
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.5;
-      max-width: 440px;
-    }
+    .modal-body { padding: 24px 22px 28px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
   </style>
 </head>
 <body>
@@ -722,38 +616,8 @@
     <div class="caption" id="hover-preview-caption"></div>
   </div>
 
-  <div class="modal-backdrop hidden" id="video-modal" onclick="closeVideoModal()">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <div class="modal-top">
-        <h3 id="video-modal-title">Prévia do Vídeo</h3>
-        <button class="modal-close" onclick="closeVideoModal()">✕ Fechar</button>
-      </div>
-      <div class="modal-body">
-        <div class="video-frame-wrap hidden" id="video-frame-wrap">
-          <iframe
-            id="video-iframe"
-            title="Prévia do YouTube"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-            referrerpolicy="strict-origin-when-cross-origin"
-          ></iframe>
-        </div>
-        <img class="modal-thumb video-mode" id="video-modal-thumb" src="" alt="" />
-        <p class="modal-note" id="video-modal-note">
-          Se o player embutido falhar ou exibir erro de bloqueio, abra direto no YouTube:
-        </p>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-          <button type="button" class="pill-btn" id="video-embed-btn" onclick="toggleEmbedPlayer()">▶ Tentar player aqui</button>
-          <a class="btn-gold" id="video-external-link" href="#" target="_blank" rel="noopener noreferrer">
-            ↗ Abrir no YouTube
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div class="modal-backdrop hidden" id="media-modal" onclick="closeMediaModal()">
-    <div class="modal-card" style="max-width: 820px;" onclick="event.stopPropagation()">
+    <div class="modal-card" onclick="event.stopPropagation()">
       <div class="modal-top">
         <h3 id="media-modal-title">Visualização</h3>
         <button class="modal-close" onclick="closeMediaModal()">✕ Fechar</button>
@@ -765,6 +629,35 @@
   <section class="intro-screen" id="intro-screen">
     <div class="intro-card">
       <div class="badge">Edição Especial • Discord</div>
+      <div class="intro-trophy" aria-hidden="true">
+        <svg viewBox="0 0 72 96" width="74" height="92" fill="none">
+          <defs>
+            <linearGradient id="monkeyOscarIntro" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff2bd" />
+              <stop offset="52%" stop-color="#f5b942" />
+              <stop offset="100%" stop-color="#9e6006" />
+            </linearGradient>
+          </defs>
+          <!-- Orelhas de macaco -->
+          <circle cx="20" cy="18" r="6.5" fill="url(#monkeyOscarIntro)" />
+          <circle cx="52" cy="18" r="6.5" fill="url(#monkeyOscarIntro)" />
+          <!-- Cabeça -->
+          <circle cx="36" cy="18" r="11.5" fill="url(#monkeyOscarIntro)" />
+          <ellipse cx="36" cy="21" rx="7.2" ry="5.5" fill="#7c4a05" opacity="0.45" />
+          <circle cx="32.5" cy="17.5" r="1.4" fill="#18130a" />
+          <circle cx="39.5" cy="17.5" r="1.4" fill="#18130a" />
+          <path d="M32.5 22.5c2.2 1.8 4.8 1.8 7 0" stroke="#18130a" stroke-width="1.5" stroke-linecap="round" />
+          <!-- Corpo estilo Oscar -->
+          <path d="M29 30h14l3.5 34H25.5L29 30Z" fill="url(#monkeyOscarIntro)" />
+          <path d="M27 36c-6 4-8 12-5 19l4-2-1-17Z" fill="url(#monkeyOscarIntro)" />
+          <path d="M45 36c6 4 8 12 5 19l-4-2 1-17Z" fill="url(#monkeyOscarIntro)" />
+          <!-- Cauda -->
+          <path d="M45 60c11 0 16-8 12-16" stroke="url(#monkeyOscarIntro)" stroke-width="4.2" stroke-linecap="round" />
+          <!-- Pedestal -->
+          <path d="M24 66h24l6 19H18l6-19Z" fill="#1a2030" stroke="#f5b942" stroke-width="1.6" />
+          <rect x="14" y="85" width="44" height="6.5" rx="2.5" fill="url(#monkeyOscarIntro)" />
+        </svg>
+      </div>
       <h1>MAW III - Monkeyzada Anime Awards 26</h1>
       <p>
         Mais um ano acompanhando a resenha de fim de semana e fechando a temporada com chave de ouro.
@@ -772,8 +665,8 @@
       </p>
       <div class="rules">
         <div>• <strong>Arraste os cards</strong>, use ▲ / ▼ ou <strong>clique no número (1º, 2º...)</strong> para pular direto para qualquer posição.</div>
-        <div>• Alterne entre <strong>Lista</strong> e <strong>Grade</strong>, passe o mouse na capa para ampliar e acompanhe o pódio.</div>
-        <div>• Seu progresso é salvo automaticamente no navegador até você enviar no final.</div>
+        <div>• Alterne entre <strong>Lista</strong> e <strong>Grade</strong>, passe o mouse na capa para ampliar e clique para abrir o modal em tela grande.</div>
+        <div>• Na barra lateral, alterne entre <strong>✓</strong> (feito) e <strong>🕒</strong> (revisar depois).</div>
       </div>
       <button class="btn-gold" onclick="startVoting()">Começar votação</button>
     </div>
@@ -781,11 +674,33 @@
 
   <main class="app hidden" id="app-screen">
     <header class="event-header">
-      <h1>MAW III - Monkeyzada Anime Awards 26</h1>
-      <span class="status-text" id="draft-status">Rascunho local ativo</span>
+      <svg class="oscar-trophy" viewBox="0 0 72 96" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="monkeyOscarTop" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff4c4" />
+            <stop offset="52%" stop-color="#f5b942" />
+            <stop offset="100%" stop-color="#9e6006" />
+          </linearGradient>
+        </defs>
+        <circle cx="20" cy="18" r="6.5" fill="url(#monkeyOscarTop)" />
+        <circle cx="52" cy="18" r="6.5" fill="url(#monkeyOscarTop)" />
+        <circle cx="36" cy="18" r="11.5" fill="url(#monkeyOscarTop)" />
+        <ellipse cx="36" cy="21" rx="7.2" ry="5.5" fill="#7c4a05" opacity="0.45" />
+        <circle cx="32.5" cy="17.5" r="1.4" fill="#18130a" />
+        <circle cx="39.5" cy="17.5" r="1.4" fill="#18130a" />
+        <path d="M32.5 22.5c2.2 1.8 4.8 1.8 7 0" stroke="#18130a" stroke-width="1.5" stroke-linecap="round" />
+        <path d="M29 30h14l3.5 34H25.5L29 30Z" fill="url(#monkeyOscarTop)" />
+        <path d="M27 36c-6 4-8 12-5 19l4-2-1-17Z" fill="url(#monkeyOscarTop)" />
+        <path d="M45 36c6 4 8 12 5 19l-4-2 1-17Z" fill="url(#monkeyOscarTop)" />
+        <path d="M45 60c11 0 16-8 12-16" stroke="url(#monkeyOscarTop)" stroke-width="4.2" stroke-linecap="round" />
+        <path d="M24 66h24l6 19H18l6-19Z" fill="#181d2c" stroke="#f5b942" stroke-width="1.5" />
+        <rect x="14" y="85" width="44" height="6.5" rx="2.5" fill="url(#monkeyOscarTop)" />
+      </svg>
+      <div class="event-title-wrap">
+        <span class="event-kicker">Edição Especial • Monkeyzada</span>
+        <h1>MAW III - Monkeyzada Anime Awards 26</h1>
+      </div>
     </header>
-
-    <div class="tabs" id="tabs"></div>
 
     <div class="workspace">
       <div>
@@ -845,6 +760,7 @@
         <div class="panel">
           <h3 id="progress-title">Categorias</h3>
           <div class="quick-cats" id="quick-cats"></div>
+          <p class="status-hint">Clique no ícone ao lado da categoria para alternar entre ✓ (feito) e 🕒 (revisar depois).</p>
         </div>
       </aside>
     </div>
@@ -876,56 +792,195 @@
       pior_protagonista: "Pior Protagonista",
       pior_personagem: "Pior Personagem",
       pior_casal: "Pior Casal",
-      casal_100_namoradas: "Melhor Casal Novo 100 Namoradas",
-      melhor_parente: "Melhor Parente",
+      casal_100_namoradas: "Melhor Casal 100 Namoradas",
+      melhor_parente: "Melhor Mãe",
       dublagem_summer_pockets: "Melhor Dublagem Summer Pockets",
       melhor_momento: "Melhor Momento",
       melhor_gif: "Melhor GIF",
-      expressao_gil: "Melhor expressão"
+      expressao_gil: "Melhor Expressão"
     };
 
-    const IMAGE_NAME_OVERRIDES = {
+    const EXACT_FILES = {
+      anime_overrated: {
+        "Devils' Crest": "Devils' Crest.jpg",
+        "FX Fighter Kurumi-chan": "FX Fighter Kurumi-chan.png",
+        "Kujima: Why Sing, When You Can Warble?": "Kujima Why Sing, When You Can Warble.jpg",
+        "Rooster Fighter": "Rooster Fighter.jpg",
+        "TRIGUN STARGAZE": "TRIGUN STARGAZE.jpg"
+      },
+      anime_surpreendeu: {
+        "Even the Student Council Has Its Holes!": "Even the Student Council Has Its Holes!.png",
+        "In the Clear Moonlit Dusk": "In the Clear Moonlit Dusk.jpg",
+        "KAIJU GIRL CARAMELISE": "KAIJU GIRL CARAMELISE.png",
+        "Nia Liston: The Merciless Maiden": "Nia Liston The Merciless Maiden.png",
+        "The Darwin Incident": "The Darwin Incident.jpg",
+        "Young Ladies Don't Play Fighting Games": "Young Ladies Don't Play Fighting Games.png"
+      },
+      melhor_anime: {
+        "Devils' Crest": "Devils' Crest.jpg",
+        "Even the Student Council Has Its Holes!": "Even the Student Council Has Its Holes!.png",
+        "FX Fighter Kurumi-chan": "FX Fighter Kurumi-chan.png",
+        "Fate/strange Fake": "Fate strange Fake.png",
+        "In the Clear Moonlit Dusk": "In the Clear Moonlit Dusk.jpg",
+        "KAIJU GIRL CARAMELISE": "KAIJU GIRL CARAMELISE.png",
+        "Kujima: Why Sing, When You Can Warble?": "Kujima Why Sing, When You Can Warble.jpg",
+        "Magilumiere Magical Girls Inc. Season 2": "Magilumiere Magical Girls Inc. Season 2.jpg",
+        "Nia Liston: The Merciless Maiden": "Nia Liston The Merciless Maiden.png",
+        "Reborn as a Vending Machine, I Now Wander the Dungeon Season 3": "Reborn as a Vending Machine, I Now Wander the Dungeon Season 3.jpg",
+        "Rooster Fighter": "Rooster Fighter.jpg",
+        "Sasaki and Peeps Season 2": "Sasaki and Peeps Season 2.jpg",
+        "TRIGUN STARGAZE": "TRIGUN STARGAZE.jpg",
+        "The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 3": "The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 3.jpg",
+        "The Darwin Incident": "The Darwin Incident.jpg",
+        "Witch Hat Atelier": "Witch Hat Atelier.jpg",
+        "Young Ladies Don't Play Fighting Games": "Young Ladies Don't Play Fighting Games.png"
+      },
+      melhor_antagonista: {
+        "Arisa Fujimiya \"Pirralha\" (Young Ladies Don't Play Fighting Games)": "Arisa Fujimiya.png",
+        "Meifu no Ou (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)": "Meifu no Ou.png",
+        "Nai \"Mjão\" (TRIGUN STARGAZE)": "Nai.jpg",
+        "Rivera Feyerabend \"Obama\" (The Darwin Incident)": "Rivera Feyerabend.jpg",
+        "Shou Manao \"Jax\" (Magilumiere Magical Girls Inc. Season 2)": "Shou Manao.jpg",
+        "Takuto Ouji (In the Clear Moonlit Dusk)": "Takuto Ouji.jpg"
+      },
+      melhor_casal: {
+        "Aya + Mio (Young Ladies Don't Play Fighting Games)": "Aya + Mio.jpg",
+        "Caixeta + Lammis (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)": "Caixeta + Lammis.jpg",
+        "Charlie + Lucy (The Darwin Incident)": "Charlie + Lucy.png",
+        "Keiji + Elizabeth (Rooster Fighter)": "Keiji + Elizabeth.jpg",
+        "Kuroe + Arata (KAIJU GIRL CARAMELISE)": "Kuroe + Arata.jpg",
+        "Sasaki + Shizuka (Sasaki and Peeps Season 2)": "Sasaki + Shizuka.jpg",
+        "Ume + Hisako (Even the Student Council Has Its Holes!)": "Ume + Hisako.jpg",
+        "Yoi + Ichimura (In the Clear Moonlit Dusk)": "Yoi + Ichimura.jpg"
+      },
       casal_100_namoradas: {
-        'Rentarou + Chiyo "Prima"': "Rentarou + Chiyo",
-        'Rentarou + Nadeshiko "Professora de Inglês"': "Rentarou + Nadeshiko",
-        'Rentarou + Yamame "Mina do Jardim"': "Rentarou + Yamame",
-        'Rentarou + Momi "Assediadora"': "Rentarou + Momi",
-        'Rentarou + Yaku "Vó"': "Rentarou + Yaku",
-        'Rentarou + Kishika "Bebê"': "Rentarou + Kishika"
+        "Rentarou + Chiyo \"Prima\"": "Rentarou + Chiyo.jpg",
+        "Rentarou + Kishika \"Bebê\"": "Rentarou + Kishika.jpg",
+        "Rentarou + Momi \"Assediadora\"": "Rentarou + Momi.jpg",
+        "Rentarou + Nadeshiko \"Professora de Inglês\"": "Rentarou + Nadeshiko.png",
+        "Rentarou + Yaku \"Vó\"": "Rentarou + Yaku.jpg",
+        "Rentarou + Yamame \"Mina do Jardim\"": "Rentarou + Yamame.png"
       },
       dublagem_summer_pockets: {
-        'ISLAND KID C "Nhonho"': ["ISLAND KID C", "Island Kid C"]
+        "Ao Sorakado": "Ao Sorakado.jpg",
+        "Hairi Takahara": "Hairi Takahara.jpg",
+        "ISLAND KID C \"Nhonho\"": "Island Kid C.png",
+        "Kyouko Misaki \"Tia\"": "Kyouko Misaki.png",
+        "Miki Nomura \"Nomiki\"": "Miki Nomura.png",
+        "Ryouichi Mitani \"Pelado\"": "Ryouichi Mitani.png",
+        "Shiki Kamiyama \"Mendiga\"": "Shiki Kamiyama.jpg",
+        "Tenzen Kanou \"Ping Pong\"": "Tenzen Kanou.jpg",
+        "Umi Katou \"Criança\"": "Umi Katou.png"
       },
-      melhor_momento: {
-        "CHARLIE MAKE LOVE": ["CHARLIE MAKE LOVE", "Charlie Make Love"],
-        "ISLAND KID C (CRIANÇA NHONHO)": ["ISLAND KID C", "Island Kid C", "ISLAND KID C CRIANCA NHONHO"],
-        "WITCH HAT VIROU PEDRA": ["WITCH HAT VIROU PEDRA", "Witch Hat Virou Pedra"]
+      expressao_gil: {
+        "Larp": "larp.png",
+        "Modo Chico": "modo chico.png",
+        "Quarto Branco": "quarto branco.mp4",
+        "Raiz": "raiz.png",
+        "W": "w.jpg"
       },
       melhor_gif: {
-        "Nomiki Mossad": ["Nomiki Mossad", "nomiki mossad"],
-        "Yuki se preparando pra dormir (gif kujima)": [
-          "Yuki se preparando pra dormir",
-          "Yuki se preparando pra dormir (gif kujima)",
-          "yuki se preparando pra dormir"
-        ]
+        "Eu grito choro e saio correndo": "Eu grito choro e saio correndo.gif",
+        "Feliz aniversario alemao?": "Feliz aniversario alemao.mp4",
+        "Kujima cortando bambu": "Kujima cortando bambu.mp4",
+        "Pode ser o fim": "Pode ser o fim.mp4",
+        "Quem é esse neguinho??": "Quem é esse neguinho.mp4",
+        "Trajado pra Monkeyzada": "Trajado pra Monkeyzada.mp4",
+        "Yuki se preparando pra dormir (gif kujima)": "Yuki se preparando pra dormir.mp4",
+        "Nomiki Mossad": "nomiki mossad.gif"
+      },
+      melhor_mascote: {
+        "Caixeta (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)": "Caixeta.jpg",
+        "Fudemushi \"Lagarta Pincel\" (Witch Hat Atelier)": "Fudemushi.jpg",
+        "Igni (Magilumiere Magical Girls Inc. Season 2)": "Igni.png",
+        "Jumbo King (KAIJU GIRL CARAMELISE)": "Jumbo King.jpg",
+        "Komaro Michinoku (Even the Student Council Has Its Holes!)": "Komaro Michinoku.jpg",
+        "Kujima (Kujima: Why Sing, When You Can Warble?)": "Kujima.png",
+        "Lobão (Fate/strange Fake)": "Lobão.jpg",
+        "Mãe do Charlie (The Darwin Incident)": "Mãe do Charlie.jpg",
+        "Piercarlo \"Peeps\" (Sasaki and Peeps Season 2)": "Piercarlo.jpg",
+        "Piyoko \"Pintinha\" (Rooster Fighter)": "Piyoko.jpg"
+      },
+      melhor_momento: {
+        "CAPETAS CREST 4 EPS TURCO IA": "CAPETAS CREST 4 EPS TURCO IA.png",
+        "CHARLIE MAKE LOVE": "Charlie Make Love.jpg",
+        "DROP DO NADA MUSICA DO KUJIMA": "DROP DO NADA MUSICA DO KUJIMA.jpg",
+        "ISLAND KID C (CRIANÇA NHONHO)": "ISLAND KID C.png",
+        "KUJIMA 0.5x": "KUJIMA 0.5x.jpg",
+        "RESENHA DO MODO CHICO FALANDO DA FAMILIA DE OUTROS INTEGRANTES": "RESENHA DO MODO CHICO FALANDO DA FAMILIA DE OUTROS INTEGRANTES.jpg",
+        "SUMMER POCKETS TEL AVIV": "SUMMER POCKETS TEL AVIV.png",
+        "WITCH HAT VIROU PEDRA": "WITCH HAT VIROU PEDRA.jpeg",
+        "Wiki no Hololive": "Wiki no Hololive.png"
+      },
+      melhor_parente: {
+        "Hannah Stein (The Darwin Incident)": "Hannah Stein.jpg",
+        "Kozue Fukuga (FX Fighter Kurumi-chan)": "Kozue Fukuga.jpg",
+        "Maxim (Kujima: Why Sing, When You Can Warble?)": "Maxim.jpg",
+        "Mãe da Coco (Witch Hat Atelier)": "Mãe da Coco.jpg",
+        "Mãe da Kurosu \"Vizinha\" (Sasaki and Peeps Season 2)": "Mãe da Kurosu.jpg",
+        "Mãe da Mio (Young Ladies Don't Play Fighting Games)": "Mãe da Mio.png",
+        "Mãe da Shizuka (The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 3)": "Mãe da Shizuka.png",
+        "Pai da Yoi (In the Clear Moonlit Dusk)": "Pai da Yoi.jpg",
+        "Rinko Akaishi (KAIJU GIRL CARAMELISE)": "Rinko Akaishi.jpg",
+        "Satomi Hiratsuka (Even the Student Council Has Its Holes!)": "Satomi Hiratsuka.jpg"
+      },
+      melhor_personagem: {
+        "Arisu Terui (Even the Student Council Has Its Holes!)": "Arisu Terui.jpg",
+        "Flatt Escardos (Fate/strange Fake)": "Flatt Escardos.jpg",
+        "Hisako Kotobuki (Even the Student Council Has Its Holes!)": "Hisako Kotobuki.png",
+        "Iroha Akasaka (Magilumiere Magical Girls Inc. Season 2)": "Iroha Akasaka.png",
+        "Komaro Michinoku (Even the Student Council Has Its Holes!)": "Komaro Michinoku.jpg",
+        "Lynokis Funk (Nia Liston: The Merciless Maiden)": "Lynokis Funk.jpg",
+        "Manatsu Tomosato (KAIJU GIRL CARAMELISE)": "Manatsu Tomosato.jpg",
+        "Milly Thompson (TRIGUN STARGAZE)": "Milly Thompson.jpg",
+        "Morio (Rooster Fighter)": "Morio.jpg",
+        "Philip Graham (The Darwin Incident)": "Philip Graham.jpg",
+        "Pity (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)": "Pity.jpg",
+        "Qifrey \"Gojo\" (Witch Hat Atelier)": "Qifrey.jpg",
+        "Satomi Hiratsuka (Even the Student Council Has Its Holes!)": "Satomi Hiratsuka.jpg",
+        "Shizuka Futari (Sasaki and Peeps Season 2)": "Shizuka Futari.jpg",
+        "Suguru Kouda (Kujima: Why Sing, When You Can Warble?)": "Suguru Kouda.jpg",
+        "Yamame Yasashiki (The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 3)": "Yamame Yasashiki.jpg",
+        "Yasuko Takane (FX Fighter Kurumi-chan)": "Yasuko Takane.jpg",
+        "Yuu Inui (Young Ladies Don't Play Fighting Games)": "Yuu Inui.png"
+      },
+      melhor_protagonista: {
+        "Charlie (The Darwin Incident)": "Charlie.jpg",
+        "Coco (Witch Hat Atelier)": "Coco.jpg",
+        "Kohaku Ichimura (In the Clear Moonlit Dusk)": "Kohaku Ichimura.jpg",
+        "Kuroe Akaishi (KAIJU GIRL CARAMELISE)": "Kuroe Akaishi.jpg",
+        "Nia Liston (Nia Liston: The Merciless Maiden)": "Nia Liston.jpg",
+        "Ume Mizunoe (Even the Student Council Has Its Holes!)": "Ume Mizunoe.jpg"
+      },
+      pior_casal: {
+        "Charlie + Lucy (The Darwin Incident)": "Charlie + Lucy.jpg",
+        "Hai + Sulream (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)": "Hai + Sulream.jpg",
+        "Keiji + Piyoko (Rooster Fighter)": "Keiji + Piyoko.jpg",
+        "Nia + Lynokis (Nia Liston: The Merciless Maiden)": "Nia + Lynokis.jpg",
+        "Rentarou + Prima (The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 3)": "Rentarou + Prima.jpg",
+        "Rentarou + Vó (The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 3)": "Rentarou + Vó.jpg",
+        "Sasaki + Kurosu \"Vizinha\" (Sasaki and Peeps Season 2)": "Sasaki + Kurosu.png",
+        "Yuuma + Sawa (Devils' Crest)": "Yuuma + Sawa.jpg"
+      },
+      pior_personagem: {
+        "Agott Arkrome (Witch Hat Atelier)": "Agott Arkrome.jpg",
+        "Akane Makino (Magilumiere Magical Girls Inc. Season 2)": "Akane Makino.jpg",
+        "Chiyo Iin (The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 3)": "Chiyo Iin.jpg",
+        "Mebuki Yamashi (FX Fighter Kurumi-chan)": "Mebuki Yamashi.jpg",
+        "Mochiko Kogane (FX Fighter Kurumi-chan)": "Mochiko Kogane.jpg",
+        "Sulream (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)": "Sulream.jpg",
+        "Tan Otori (Even the Student Council Has Its Holes!)": "Tan Otori.jpg",
+        "Teruki Sugamo (Devils' Crest)": "Teruki Sugamo.jpg"
+      },
+      pior_protagonista: {
+        "Arata Kouda (Kujima: Why Sing, When You Can Warble?)": "Arata Kouda.jpg",
+        "Kurumi Fukuga (FX Fighter Kurumi-chan)": "Kurumi Fukuga.jpg",
+        "Vash the Stampede (TRIGUN STARGAZE)": "Vash the Stampede.jpg",
+        "Yuuma Ashihara (Devils' Crest)": "Yuuma Ashihara.jpg"
       }
     };
 
     const VIDEO_CATEGORIES = new Set(["melhor_abertura", "melhor_encerramento"]);
-    const GIF_CATEGORIES = new Set(["melhor_gif"]);
-
-    const CAST_CATEGORIES = new Set([
-      "melhor_protagonista",
-      "melhor_antagonista",
-      "melhor_personagem",
-      "melhor_casal",
-      "melhor_mascote",
-      "pior_protagonista",
-      "pior_personagem",
-      "pior_casal",
-      "melhor_parente",
-      "dublagem_summer_pockets"
-    ]);
 
     const CATEGORY_DESCRIPTIONS = {
       melhor_anime: "O prêmio principal da edição. Ordene os 17 animes do melhor para o pior na sua opinião.",
@@ -963,7 +1018,7 @@
         "Fate/strange Fake": "https://youtu.be/rHNXbpFZIPM?list=PLNkA_YRf5cxc",
         "Rooster Fighter": "https://youtu.be/_bJIvk8Cg84?list=PLNkA_YRf5cxc",
         "Reborn as a Vending Machine, I Now Wander the Dungeon Season 3": "https://youtu.be/V1zUw508U84?list=PLNkA_YRf5cxc",
-        "Kujima: Why Sing, When You Can Warble?": "https://youtu.be/Ja_TqsDry5k?list=PLNkA_YRf5cxc",
+        "Kujima: Why Sing, When You Can Warble": "https://youtu.be/Ja_TqsDry5k?list=PLNkA_YRf5cxc",
         "Witch Hat Atelier": "https://youtu.be/-VGQrbaisrc?list=PLNkA_YRf5cxc",
         "Young Ladies Don't Play Fighting Games": "https://youtu.be/0T9ekzDoW1k?list=PLNkA_YRf5cxc",
         "Magilumiere Magical Girls Inc. Season 2": "https://youtu.be/8ijeHE7catA?list=PLNkA_YRf5cxc",
@@ -982,7 +1037,7 @@
         "Fate/strange Fake": "https://youtu.be/l-UuHDRUyxc?list=PLEUfmxVSXP5Y",
         "Rooster Fighter": "https://youtu.be/fmE-wSx7-44?list=PLEUfmxVSXP5Y",
         "Reborn as a Vending Machine, I Now Wander the Dungeon Season 3": "https://youtu.be/A2KuUoHTyUM?list=PLEUfmxVSXP5Y",
-        "Kujima: Why Sing, When You Can Warble?": "https://youtu.be/_hdg7ocAYD0?list=PLEUfmxVSXP5Y",
+        "Kujima: Why Sing, When You Can Warble": "https://youtu.be/_hdg7ocAYD0?list=PLEUfmxVSXP5Y",
         "Witch Hat Atelier": "https://youtu.be/RT3cRQ2oOzU?list=PLEUfmxVSXP5Y",
         "Young Ladies Don't Play Fighting Games": "https://youtu.be/GKtdRThIuuE?list=PLEUfmxVSXP5Y",
         "Magilumiere Magical Girls Inc. Season 2": "https://youtu.be/-i22R9YGNek?list=PLEUfmxVSXP5Y",
@@ -1020,29 +1075,6 @@
       return [...arr].sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
     }
 
-    function slugifyFile(name) {
-      return name
-        .replace(/[\\/:*?"<>|]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
-
-    function getImageFileBases(categoryId, title) {
-      const override = IMAGE_NAME_OVERRIDES[categoryId]?.[title];
-      if (override) {
-        return Array.isArray(override) ? override.map(slugifyFile) : [slugifyFile(override)];
-      }
-      let cleaned = title
-        .replace(/"[^"]*"/g, " ")
-        .replace(/\([^)]*\)/g, " ");
-      const base = slugifyFile(cleaned);
-      const titleCase = base
-        .split(" ")
-        .map(w => (w.length > 2 ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase()))
-        .join(" ");
-      return base === titleCase ? [base] : [base, titleCase];
-    }
-
     function extractYoutubeId(url) {
       if (!url) return "";
       const shortMatch = url.match(/youtu\.be\/([A-Za-z0-9_-]{6,})/);
@@ -1052,54 +1084,26 @@
       return "";
     }
 
+    function getVideoUrl(kind, title) {
+      if (!kind) return "";
+      const map = VIDEO_OVERRIDES[kind] || {};
+      const clean = title.replace(/\?$/, "").trim();
+      return map[title] || map[clean] || map[`${clean}?`] || PLAYLISTS[kind] || "";
+    }
+
+    function getExactRepoUrl(categoryId, rawTitle) {
+      const folder = CATEGORY_FOLDERS[categoryId];
+      if (!folder) return "";
+      const catMap = EXACT_FILES[categoryId] || {};
+      const clean = rawTitle.replace(/\?$/, "").trim();
+      const file = catMap[rawTitle] || catMap[clean] || catMap[`${clean}?`];
+      if (!file) return "";
+      return `${GITHUB_RAW_BASE}/${encodeURIComponent(folder)}/${encodeURIComponent(file)}`;
+    }
+
     function getFallbackImg(fallbackLabel, index) {
       const text = encodeURIComponent(`${fallbackLabel}${index + 1}`);
       return `https://placehold.co/320x180/1e2436/f5b942?text=${text}`;
-    }
-
-    function getImgCandidates(categoryId, title, fallbackLabel, index, videoUrl = "") {
-      const fallback = getFallbackImg(fallbackLabel, index);
-      const folder = CATEGORY_FOLDERS[categoryId];
-      const repoCandidates = [];
-
-      if (folder) {
-        const bases = getImageFileBases(categoryId, title);
-        const folderVariants = [folder];
-        if (categoryId === "expressao_gil") {
-          folderVariants.push("Melhor Expressao", "Melhor expressao", "Expressao");
-        }
-        const exts = GIF_CATEGORIES.has(categoryId)
-          ? [".gif", ".mp4", ".webp", ".png", ".jpg"]
-          : [".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4"];
-
-        for (const f of folderVariants) {
-          for (const b of bases) {
-            const baseUrl = `${GITHUB_RAW_BASE}/${encodeURIComponent(f)}/${encodeURIComponent(b)}`;
-            for (const ext of exts) {
-              repoCandidates.push(`${baseUrl}${ext}`);
-            }
-          }
-        }
-      }
-
-      if (VIDEO_CATEGORIES.has(categoryId)) {
-        const ytId = extractYoutubeId(videoUrl);
-        if (ytId) {
-          return [
-            `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
-            `https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`,
-            ...repoCandidates,
-            fallback
-          ];
-        }
-      }
-
-      return repoCandidates.length ? [...repoCandidates, fallback] : [fallback];
-    }
-
-    function getVideoUrl(kind, title) {
-      if (!kind) return "";
-      return VIDEO_OVERRIDES[kind]?.[title] || PLAYLISTS[kind] || "";
     }
 
     function makeItems(names, options = {}) {
@@ -1107,19 +1111,34 @@
       return names.map((raw, i) => {
         const title = raw.replace(/\?$/, "").trim();
         const videoUrl = getVideoUrl(videoKind, title);
-        const imgs = getImgCandidates(categoryId, title, fallbackLabel, i, videoUrl);
-        const bases = getImageFileBases(categoryId, title);
-        const folder = CATEGORY_FOLDERS[categoryId];
-        const mp4Fallback = (GIF_CATEGORIES.has(categoryId) && folder && bases[0])
-          ? `${GITHUB_RAW_BASE}/${encodeURIComponent(folder)}/${encodeURIComponent(bases[0])}.mp4`
-          : "";
+        const exactUrl = getExactRepoUrl(categoryId, raw);
+        const fallback = getFallbackImg(fallbackLabel, i);
+        const isMp4 = exactUrl.toLowerCase().endsWith(".mp4");
+
+        let img = exactUrl || fallback;
+        let imgFallbacks = exactUrl ? [fallback] : [];
+
+        if (VIDEO_CATEGORIES.has(categoryId)) {
+          const ytId = extractYoutubeId(videoUrl);
+          const animeExact = getExactRepoUrl("melhor_anime", raw);
+          const chain = [];
+          if (ytId) {
+            chain.push(`https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`);
+            chain.push(`https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`);
+          }
+          if (animeExact) chain.push(animeExact);
+          chain.push(fallback);
+          img = chain[0];
+          imgFallbacks = chain.slice(1);
+        }
+
         return {
           id: `${fallbackLabel}_${i}_${title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`,
           title,
-          sub: videoKind ? "Abrir atalho do vídeo no YouTube" : "",
-          img: imgs[0],
-          imgFallbacks: imgs.slice(1),
-          mp4Url: mp4Fallback,
+          sub: videoKind ? "Abre o vídeo direto no YouTube" : "",
+          img,
+          imgFallbacks,
+          mp4Url: isMp4 ? exactUrl : "",
           youtubeUrl: videoUrl
         };
       });
@@ -1155,12 +1174,12 @@
         id: "melhor_antagonista",
         name: "Melhor Antagonista",
         items: makeItems([
-          'Nai "Mjão" (TRIGUN STARGAZE)',
+          "Nai \"Mjão\" (TRIGUN STARGAZE)",
           "Takuto Ouji (In the Clear Moonlit Dusk)",
-          'Rivera Feyerabend "Obama" (The Darwin Incident)',
+          "Rivera Feyerabend \"Obama\" (The Darwin Incident)",
           "Meifu no Ou (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)",
-          'Arisa Fujimiya "Pirralha" (Young Ladies Don\'t Play Fighting Games)',
-          'Shou Manao "Jax" (Magilumiere Magical Girls Inc. Season 2)'
+          "Arisa Fujimiya \"Pirralha\" (Young Ladies Don't Play Fighting Games)",
+          "Shou Manao \"Jax\" (Magilumiere Magical Girls Inc. Season 2)"
         ], { categoryId: "melhor_antagonista", fallbackLabel: "AN" })
       },
       {
@@ -1173,7 +1192,7 @@
           "Morio (Rooster Fighter)",
           "Pity (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)",
           "Suguru Kouda (Kujima: Why Sing, When You Can Warble?)",
-          'Qifrey "Gojo" (Witch Hat Atelier)',
+          "Qifrey \"Gojo\" (Witch Hat Atelier)",
           "Yuu Inui (Young Ladies Don't Play Fighting Games)",
           "Iroha Akasaka (Magilumiere Magical Girls Inc. Season 2)",
           "Yamame Yasashiki (The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 3)",
@@ -1207,13 +1226,13 @@
         items: makeItems([
           "Mãe do Charlie (The Darwin Incident)",
           "Lobão (Fate/strange Fake)",
-          'Piyoko "Pintinha" (Rooster Fighter)',
+          "Piyoko \"Pintinha\" (Rooster Fighter)",
           "Caixeta (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)",
           "Kujima (Kujima: Why Sing, When You Can Warble?)",
-          'Fudemushi "Lagarta Pincel" (Witch Hat Atelier)',
+          "Fudemushi \"Lagarta Pincel\" (Witch Hat Atelier)",
           "Igni (Magilumiere Magical Girls Inc. Season 2)",
           "Jumbo King (KAIJU GIRL CARAMELISE)",
-          'Piercarlo "Peeps" (Sasaki and Peeps Season 2)',
+          "Piercarlo \"Peeps\" (Sasaki and Peeps Season 2)",
           "Komaro Michinoku (Even the Student Council Has Its Holes!)"
         ], { categoryId: "melhor_mascote", fallbackLabel: "M" })
       },
@@ -1271,7 +1290,7 @@
           "Hai + Sulream (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)",
           "Rentarou + Prima (The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 3)",
           "Rentarou + Vó (The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 3)",
-          'Sasaki + Kurosu "Vizinha" (Sasaki and Peeps Season 2)',
+          "Sasaki + Kurosu \"Vizinha\" (Sasaki and Peeps Season 2)",
           "Nia + Lynokis (Nia Liston: The Merciless Maiden)",
           "Yuuma + Sawa (Devils' Crest)"
         ], { categoryId: "pior_casal", fallbackLabel: "WC" })
@@ -1280,12 +1299,12 @@
         id: "casal_100_namoradas",
         name: "Melhor Casal Novo 100 Namoradas",
         items: makeItems([
-          'Rentarou + Chiyo "Prima"',
-          'Rentarou + Nadeshiko "Professora de Inglês"',
-          'Rentarou + Yamame "Mina do Jardim"',
-          'Rentarou + Momi "Assediadora"',
-          'Rentarou + Yaku "Vó"',
-          'Rentarou + Kishika "Bebê"'
+          "Rentarou + Chiyo \"Prima\"",
+          "Rentarou + Nadeshiko \"Professora de Inglês\"",
+          "Rentarou + Yamame \"Mina do Jardim\"",
+          "Rentarou + Momi \"Assediadora\"",
+          "Rentarou + Yaku \"Vó\"",
+          "Rentarou + Kishika \"Bebê\""
         ], { categoryId: "casal_100_namoradas", fallbackLabel: "100" })
       },
       {
@@ -1300,7 +1319,7 @@
           "Mãe da Shizuka (The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 3)",
           "Rinko Akaishi (KAIJU GIRL CARAMELISE)",
           "Kozue Fukuga (FX Fighter Kurumi-chan)",
-          'Mãe da Kurosu "Vizinha" (Sasaki and Peeps Season 2)',
+          "Mãe da Kurosu \"Vizinha\" (Sasaki and Peeps Season 2)",
           "Satomi Hiratsuka (Even the Student Council Has Its Holes!)"
         ], { categoryId: "melhor_parente", fallbackLabel: "PR" })
       },
@@ -1308,14 +1327,14 @@
         id: "dublagem_summer_pockets",
         name: "Melhor Personagem Summer Pockets",
         items: makeItems(sortAlpha([
-          'Shiki Kamiyama "Mendiga"',
-          'ISLAND KID C "Nhonho"',
-          'Tenzen Kanou "Ping Pong"',
-          'Umi Katou "Criança"',
-          'Kyouko Misaki "Tia"',
-          'Ryouichi Mitani "Pelado"',
+          "Shiki Kamiyama \"Mendiga\"",
+          "ISLAND KID C \"Nhonho\"",
+          "Tenzen Kanou \"Ping Pong\"",
+          "Umi Katou \"Criança\"",
+          "Kyouko Misaki \"Tia\"",
+          "Ryouichi Mitani \"Pelado\"",
           "Hairi Takahara",
-          'Miki Nomura "Nomiki"',
+          "Miki Nomura \"Nomiki\"",
           "Ao Sorakado"
         ]), { categoryId: "dublagem_summer_pockets", fallbackLabel: "SP" })
       },
@@ -1366,7 +1385,7 @@
       }
     ];
 
-    const DRAFT_KEY = "maw_iii_2026_draft_v4";
+    const DRAFT_KEY = "maw_iii_2026_draft_v8";
     let state = loadDraft();
     let activeTab = 0;
     let viewMode = "list";
@@ -1374,14 +1393,13 @@
     let bgmIndex = 0;
     let bgmEnabled = false;
     let bgmInitialized = false;
-    let currentModalVideoId = "";
-    let wasBgmPlayingBeforeModal = false;
 
     function cloneDefault() {
       return {
         voter: "",
         finalMessage: "",
         visited: [0],
+        statuses: {},
         categories: CATEGORIES.map(c => ({
           id: c.id,
           name: c.name,
@@ -1391,8 +1409,7 @@
     }
 
     function syncDraftOverrides(parsed) {
-      const defaultsById = new Map(CATEGORIES.map(c => [c.id, c]));
-      const synced = defaultsById.size ? CATEGORIES.map(def => {
+      const synced = CATEGORIES.map(def => {
         const existing = (parsed.categories || []).find(c => c.id === def.id);
         if (!existing || def.id === "mensagem_final") {
           return {
@@ -1420,17 +1437,22 @@
             kept.push({ ...fresh, imgFallbacks: [...(fresh.imgFallbacks || [])] });
           }
         });
-        return {
-          id: def.id,
-          name: def.name,
-          items: kept
-        };
-      }) : parsed.categories;
+        return { id: def.id, name: def.name, items: kept };
+      });
+
+      const statuses = { ...(parsed.statuses || {}) };
+      if (Array.isArray(parsed.visited)) {
+        parsed.visited.forEach(idx => {
+          const id = CATEGORIES[idx]?.id;
+          if (id && !(id in statuses)) statuses[id] = "done";
+        });
+      }
 
       return {
         voter: parsed.voter || "",
         finalMessage: parsed.finalMessage || "",
         visited: Array.isArray(parsed.visited) ? parsed.visited : [0],
+        statuses,
         categories: synced
       };
     }
@@ -1449,20 +1471,28 @@
 
     function markVisited(idx) {
       if (!state.visited.includes(idx)) state.visited.push(idx);
+      const id = state.categories[idx]?.id;
+      if (id && !state.statuses[id]) state.statuses[id] = "done";
+    }
+
+    function toggleCategoryStatus(idx) {
+      const id = state.categories[idx]?.id;
+      if (!id) return;
+      state.statuses[id] = state.statuses[id] === "pending" ? "done" : "pending";
+      saveDraft();
+      render();
     }
 
     function saveDraft() {
       const voterInput = document.getElementById("voter-name");
       if (voterInput) state.voter = voterInput.value;
       localStorage.setItem(DRAFT_KEY, JSON.stringify(state));
-      document.getElementById("draft-status").textContent = "Rascunho salvo";
       updateMessagePreview();
     }
 
     function saveFinalMessage() {
       state.finalMessage = document.getElementById("final-message-input").value;
       localStorage.setItem(DRAFT_KEY, JSON.stringify(state));
-      document.getElementById("draft-status").textContent = "Rascunho salvo";
       updateMessagePreview();
     }
 
@@ -1510,9 +1540,7 @@
       bgmIndex = (bgmIndex + 1) % BGM_TRACKS.length;
       const audio = document.getElementById("bgm-audio");
       audio.src = BGM_TRACKS[bgmIndex];
-      if (bgmEnabled) {
-        await playBgm(false);
-      }
+      if (bgmEnabled) await playBgm(false);
     }
 
     function startVoting() {
@@ -1574,14 +1602,12 @@
             video.playsInline = true;
             video.style.cursor = "zoom-in";
             const title = imgEl.dataset.title || "";
+            video.dataset.title = title;
+            video.dataset.mp4 = next;
             video.onclick = () => openMediaModal(decodeURIComponent(title), next, next);
-            video.onerror = () => {
-              const fallback = queue.shift();
-              if (fallback) {
-                imgEl.src = fallback;
-                video.replaceWith(imgEl);
-              }
-            };
+            video.onmouseenter = (e) => showHoverPreview(e, next, decodeURIComponent(title), false, next);
+            video.onmousemove = (e) => moveHoverPreview(e);
+            video.onmouseleave = () => hideHoverPreview();
             imgEl.replaceWith(video);
             return;
           }
@@ -1590,39 +1616,59 @@
       } catch {}
     }
 
+    let hoverRaf = 0;
+    let pendingHoverPos = null;
+
     function showHoverPreview(event, src, title, isVideo = false, mp4Url = "") {
       if (window.matchMedia("(hover: none)").matches) return;
       const box = document.getElementById("hover-preview");
       const img = document.getElementById("hover-preview-img");
       const vid = document.getElementById("hover-preview-video");
       const cap = document.getElementById("hover-preview-caption");
+
+      const resolvedSrc = src || mp4Url || "";
+      const isMp4 = resolvedSrc.toLowerCase().endsWith(".mp4") || (mp4Url && mp4Url.toLowerCase().endsWith(".mp4"));
+
       box.classList.toggle("video-mode", isVideo);
-      if (mp4Url && (src || "").toLowerCase().endsWith(".mp4")) {
+
+      if (isMp4) {
         img.classList.add("hidden");
         vid.classList.remove("hidden");
-        vid.src = mp4Url;
+        const targetUrl = resolvedSrc.toLowerCase().endsWith(".mp4") ? resolvedSrc : mp4Url;
+        if (vid.src !== targetUrl) vid.src = targetUrl;
+        vid.play().catch(() => {});
       } else {
         vid.pause();
         vid.classList.add("hidden");
         img.classList.remove("hidden");
-        img.src = src;
+        img.src = resolvedSrc;
         img.alt = title;
       }
       cap.textContent = title;
       box.classList.remove("hidden");
-      moveHoverPreview(event);
+      pendingHoverPos = { x: event.clientX, y: event.clientY };
+      flushHoverPos();
     }
 
     function moveHoverPreview(event) {
+      pendingHoverPos = { x: event.clientX, y: event.clientY };
+      if (!hoverRaf) {
+        hoverRaf = requestAnimationFrame(flushHoverPos);
+      }
+    }
+
+    function flushHoverPos() {
+      hoverRaf = 0;
+      if (!pendingHoverPos) return;
       const box = document.getElementById("hover-preview");
       if (box.classList.contains("hidden")) return;
       const isVideo = box.classList.contains("video-mode");
       const offset = 18;
       const boxW = isVideo ? 360 : 270;
       const boxH = isVideo ? 250 : 390;
-      let x = event.clientX + offset;
-      let y = event.clientY - 40;
-      if (x + boxW > window.innerWidth - 12) x = event.clientX - boxW - offset;
+      let x = pendingHoverPos.x + offset;
+      let y = pendingHoverPos.y - 40;
+      if (x + boxW > window.innerWidth - 12) x = pendingHoverPos.x - boxW - offset;
       if (y + boxH > window.innerHeight - 12) y = window.innerHeight - boxH - 12;
       if (y < 12) y = 12;
       box.style.left = `${x}px`;
@@ -1630,100 +1676,20 @@
     }
 
     function hideHoverPreview() {
+      pendingHoverPos = null;
       const vid = document.getElementById("hover-preview-video");
       if (vid) vid.pause();
       document.getElementById("hover-preview").classList.add("hidden");
     }
 
-    function openVideoModal(title, url, thumb) {
-      if (!url) return;
-      const audio = document.getElementById("bgm-audio");
-      wasBgmPlayingBeforeModal = Boolean(audio && !audio.paused);
-      if (wasBgmPlayingBeforeModal) audio.pause();
-
-      currentModalVideoId = extractYoutubeId(url);
-      document.getElementById("video-modal-title").textContent = title;
-
-      const modalThumb = document.getElementById("video-modal-thumb");
-      modalThumb.classList.add("video-mode");
-      modalThumb.src = currentModalVideoId
-        ? `https://i.ytimg.com/vi/${currentModalVideoId}/hqdefault.jpg`
-        : (thumb || "");
-      modalThumb.classList.remove("hidden");
-
-      const wrap = document.getElementById("video-frame-wrap");
-      const iframe = document.getElementById("video-iframe");
-      iframe.src = "";
-      wrap.classList.add("hidden");
-
-      const embedBtn = document.getElementById("video-embed-btn");
-      embedBtn.classList.toggle("hidden", !currentModalVideoId);
-      embedBtn.textContent = "▶ Tentar player aqui";
-
-      document.getElementById("video-external-link").href = url;
-      document.getElementById("video-modal").classList.remove("hidden");
-    }
-
-    function toggleEmbedPlayer() {
-      if (!currentModalVideoId) return;
-      const wrap = document.getElementById("video-frame-wrap");
-      const iframe = document.getElementById("video-iframe");
-      const modalThumb = document.getElementById("video-modal-thumb");
-      const embedBtn = document.getElementById("video-embed-btn");
-
-      const opening = wrap.classList.contains("hidden");
-      if (opening) {
-        iframe.src = `https://www.youtube-nocookie.com/embed/${currentModalVideoId}?autoplay=1&rel=0`;
-        wrap.classList.remove("hidden");
-        modalThumb.classList.add("hidden");
-        embedBtn.textContent = "🖼 Mostrar capa";
-      } else {
-        iframe.src = "";
-        wrap.classList.add("hidden");
-        modalThumb.classList.remove("hidden");
-        embedBtn.textContent = "▶ Tentar player aqui";
-      }
-    }
-
-    function closeVideoModal() {
-      const iframe = document.getElementById("video-iframe");
-      iframe.src = "";
-      document.getElementById("video-frame-wrap").classList.add("hidden");
-      document.getElementById("video-modal").classList.add("hidden");
-      currentModalVideoId = "";
-
-      if (wasBgmPlayingBeforeModal && bgmEnabled) {
-        playBgm(true);
-      }
-      wasBgmPlayingBeforeModal = false;
-    }
-
     function openMediaModal(title, src, mp4Url = "") {
       const body = document.getElementById("media-modal-body");
       document.getElementById("media-modal-title").textContent = title;
-      const isMp4 = (src || "").toLowerCase().endsWith(".mp4");
-      const url = isMp4 ? src : (mp4Url || src);
-
-      if ((url || "").toLowerCase().endsWith(".mp4") && isMp4) {
-        body.innerHTML = `
-          <video
-            src="${url}"
-            autoplay
-            loop
-            muted
-            playsinline
-            controls
-            style="width:100%; max-height:72vh; border-radius:12px; background:#000;"
-          ></video>
-        `;
+      const url = (src || "").toLowerCase().endsWith(".mp4") ? src : (mp4Url || src);
+      if ((url || "").toLowerCase().endsWith(".mp4")) {
+        body.innerHTML = `<video src="${url}" autoplay loop muted playsinline controls style="width:100%; max-height:72vh; border-radius:12px; background:#000;"></video>`;
       } else {
-        body.innerHTML = `
-          <img
-            src="${src}"
-            alt="${title}"
-            style="max-width:100%; max-height:72vh; object-fit:contain; border-radius:12px;"
-          />
-        `;
+        body.innerHTML = `<img src="${src}" alt="${title}" style="max-width:100%; max-height:72vh; object-fit:contain; border-radius:12px;" />`;
       }
       document.getElementById("media-modal").classList.remove("hidden");
     }
@@ -1751,14 +1717,12 @@
       gallery.innerHTML = cat.items.slice(0, 3).map((it, i) => {
         const tier = tiers[i];
         const fallbacksEncoded = encodeURIComponent(JSON.stringify(it.imgFallbacks || []));
+        const mediaTag = it.mp4Url
+          ? `<video src="${it.mp4Url}" loop muted playsinline preload="metadata"></video>`
+          : `<img src="${it.img}" alt="${it.title}" data-fallbacks="${fallbacksEncoded}" onerror="handleImgError(this, this.dataset.fallbacks)" />`;
         return `
           <div class="podium-card ${tier.cls}${isVideo ? " video-mode" : ""}">
-            <img
-              src="${it.img}"
-              alt="${it.title}"
-              data-fallbacks="${fallbacksEncoded}"
-              onerror="handleImgError(this, this.dataset.fallbacks)"
-            />
+            ${mediaTag}
             <div>
               <div class="podium-medal">${tier.label}</div>
               <div class="podium-name">${it.title}</div>
@@ -1781,18 +1745,23 @@
         `).join("");
       }
 
-      const visitedCount = state.visited.length;
+      const doneCount = state.categories.filter(c => state.statuses[c.id] === "done").length;
       document.getElementById("progress-title").textContent =
-        `Categorias (${visitedCount}/${state.categories.length})`;
+        `Categorias (${doneCount}/${state.categories.length} ✓)`;
 
       const quick = document.getElementById("quick-cats");
       quick.innerHTML = state.categories.map((c, idx) => {
-        const classes = [
-          "quick-btn",
-          idx === activeTab ? "active" : "",
-          state.visited.includes(idx) ? "done" : ""
-        ].filter(Boolean).join(" ");
-        return `<button type="button" class="${classes}" onclick="goToCategory(${idx})"><span>${idx + 1}. ${c.name}</span></button>`;
+        const status = state.statuses[c.id] || "none";
+        const activeCls = idx === activeTab ? " active" : "";
+        const icon = status === "done" ? "✓" : status === "pending" ? "🕒" : "·";
+        const btnCls = status === "done" ? "done" : status === "pending" ? "pending" : "";
+        const titleAttr = status === "done" ? "Marcar para revisar (🕒)" : "Marcar como concluído (✓)";
+        return `
+          <div class="quick-row">
+            <button type="button" class="quick-btn${activeCls}" onclick="goToCategory(${idx})"><span>${idx + 1}. ${c.name}</span></button>
+            <button type="button" class="status-toggle-btn ${btnCls}" title="${titleAttr}" onclick="toggleCategoryStatus(${idx})">${icon}</button>
+          </div>
+        `;
       }).join("");
     }
 
@@ -1806,17 +1775,8 @@
 
     function render() {
       hideHoverPreview();
-      const tabsEl = document.getElementById("tabs");
-      tabsEl.innerHTML = "";
-      state.categories.forEach((cat, idx) => {
-        const b = document.createElement("button");
-        b.className = "tab" + (idx === activeTab ? " active" : "");
-        b.textContent = `${idx + 1}. ${cat.name}`;
-        b.onclick = () => goToCategory(idx);
-        tabsEl.appendChild(b);
-      });
-
       const cat = state.categories[activeTab];
+      if (!cat) return;
       const isMessageTab = cat.id === "mensagem_final";
       const isVideo = VIDEO_CATEGORIES.has(cat.id);
 
@@ -1835,7 +1795,7 @@
       } else {
         const listEl = document.getElementById("list");
         listEl.classList.toggle("grid-view", viewMode === "grid");
-        listEl.innerHTML = "";
+        const frag = document.createDocumentFragment();
 
         cat.items.forEach((item, idx) => {
           const row = document.createElement("div");
@@ -1850,40 +1810,50 @@
           const rankHtml = `
             <div class="rank-wrap" title="Clique para escolher a posição">
               <div class="rank">${idx + 1}º</div>
-              <select
-                class="rank-select"
-                aria-label="Mover ${item.title} para qual posição"
-                onchange="moveToPosition(${idx}, Number(this.value))"
-              >
-                ${rankOptions}
-              </select>
+              <select class="rank-select" aria-label="Mover ${item.title} para qual posição" onchange="moveToPosition(${idx}, Number(this.value))">${rankOptions}</select>
             </div>
           `;
 
           const hasYt = Boolean(item.youtubeUrl);
           const ytHtml = isVideo
-            ? `<button type="button" class="yt-btn ${hasYt ? "" : "disabled"}" data-title="${encodeURIComponent(item.title)}" data-url="${encodeURIComponent(item.youtubeUrl)}" data-thumb="${encodeURIComponent(item.img)}" onclick="openVideoModal(decodeURIComponent(this.dataset.title), decodeURIComponent(this.dataset.url), decodeURIComponent(this.dataset.thumb))">▶ Vídeo</button>`
+            ? `<a class="yt-btn ${hasYt ? "" : "disabled"}" href="${item.youtubeUrl || "#"}" target="_blank" rel="noopener noreferrer">▶ Vídeo</a>`
             : "";
 
           const fallbacksEncoded = encodeURIComponent(JSON.stringify(item.imgFallbacks || []));
-
-          const imgHtml = `
-            <img
-              class="thumb${isVideo ? " thumb-video" : ""}"
-              src="${item.img}"
-              alt="${item.title}"
-              loading="lazy"
-              data-fallbacks="${fallbacksEncoded}"
-              data-title="${encodeURIComponent(item.title)}"
-              data-video="${isVideo ? "1" : "0"}"
-              data-mp4="${encodeURIComponent(item.mp4Url || "")}"
-              onclick="openMediaModal(decodeURIComponent(this.dataset.title), this.currentSrc || this.src, decodeURIComponent(this.dataset.mp4))"
-              onmouseenter="showHoverPreview(event, this.currentSrc || this.src, decodeURIComponent(this.dataset.title), this.dataset.video === '1', decodeURIComponent(this.dataset.mp4))"
-              onmousemove="moveHoverPreview(event)"
-              onmouseleave="hideHoverPreview()"
-              onerror="handleImgError(this, this.dataset.fallbacks)"
-            />
-          `;
+          const mediaHtml = item.mp4Url
+            ? `
+              <video
+                class="thumb-media${isVideo ? " thumb-video" : ""}"
+                src="${item.mp4Url}"
+                loop
+                muted
+                playsinline
+                preload="metadata"
+                data-title="${encodeURIComponent(item.title)}"
+                data-mp4="${encodeURIComponent(item.mp4Url)}"
+                onclick="openMediaModal(decodeURIComponent(this.dataset.title), this.currentSrc || this.src, this.currentSrc || this.src)"
+                onmouseenter="showHoverPreview(event, this.currentSrc || this.src, decodeURIComponent(this.dataset.title), false, this.currentSrc || this.src)"
+                onmousemove="moveHoverPreview(event)"
+                onmouseleave="hideHoverPreview()"
+              ></video>
+            `
+            : `
+              <img
+                class="thumb${isVideo ? " thumb-video" : ""}"
+                src="${item.img}"
+                alt="${item.title}"
+                loading="lazy"
+                data-fallbacks="${fallbacksEncoded}"
+                data-title="${encodeURIComponent(item.title)}"
+                data-video="${isVideo ? "1" : "0"}"
+                data-mp4="${encodeURIComponent(item.mp4Url || "")}"
+                onclick="openMediaModal(decodeURIComponent(this.dataset.title), this.currentSrc || this.src, decodeURIComponent(this.dataset.mp4))"
+                onmouseenter="showHoverPreview(event, this.currentSrc || this.src, decodeURIComponent(this.dataset.title), this.dataset.video === '1', decodeURIComponent(this.dataset.mp4))"
+                onmousemove="moveHoverPreview(event)"
+                onmouseleave="hideHoverPreview()"
+                onerror="handleImgError(this, this.dataset.fallbacks)"
+              />
+            `;
 
           const metaHtml = `
             <div class="meta">
@@ -1903,8 +1873,8 @@
           `;
 
           row.innerHTML = viewMode === "grid"
-            ? `<div class="grid-top">${rankHtml}${imgHtml}${metaHtml}</div>${actionsHtml}`
-            : `${rankHtml}${imgHtml}${metaHtml}${actionsHtml}`;
+            ? `<div class="grid-top">${rankHtml}${mediaHtml}${metaHtml}</div>${actionsHtml}`
+            : `${rankHtml}${mediaHtml}${metaHtml}${actionsHtml}`;
 
           row.addEventListener("dragstart", () => { dragFrom = idx; row.classList.add("dragging"); hideHoverPreview(); });
           row.addEventListener("dragend", () => { row.classList.remove("dragging"); });
@@ -1918,8 +1888,10 @@
             render();
           });
 
-          listEl.appendChild(row);
+          frag.appendChild(row);
         });
+
+        listEl.replaceChildren(frag);
       }
 
       renderPodiumGallery(cat);
@@ -1932,13 +1904,8 @@
       document.getElementById("voter-final-wrap").classList.toggle("hidden", !isLast);
     }
 
-    function prevCategory() {
-      if (activeTab > 0) goToCategory(activeTab - 1);
-    }
-
-    function nextCategory() {
-      if (activeTab < state.categories.length - 1) goToCategory(activeTab + 1);
-    }
+    function prevCategory() { if (activeTab > 0) goToCategory(activeTab - 1); }
+    function nextCategory() { if (activeTab < state.categories.length - 1) goToCategory(activeTab + 1); }
 
     function move(idx, delta) {
       const items = state.categories[activeTab].items;
@@ -2005,11 +1972,14 @@
     }
 
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape") {
-        closeVideoModal();
-        closeMediaModal();
-      }
+      if (e.key === "Escape") closeMediaModal();
     });
+
+    try {
+      render();
+    } catch (err) {
+      console.error(err);
+    }
   </script>
 </body>
 </html>
