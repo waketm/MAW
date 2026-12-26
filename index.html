@@ -230,7 +230,8 @@
     .cat-desc {
       color: var(--muted);
       font-size: 0.98rem;
-      line-height: 1.45;
+      line-height: 1.5;
+      white-space: pre-line;
     }
 
     .view-toggle {
@@ -309,7 +310,7 @@
       height: 100%;
     }
 
-    .thumb {
+    .thumb, .thumb-media {
       width: 68px;
       height: 92px;
       border-radius: 9px;
@@ -319,7 +320,7 @@
       flex-shrink: 0;
       cursor: zoom-in;
     }
-    .thumb.thumb-video {
+    .thumb.thumb-video, .thumb-media.thumb-video {
       width: 132px;
       height: 74px;
     }
@@ -371,11 +372,11 @@
       gap: 12px;
       align-items: flex-start;
     }
-    .list.grid-view .thumb {
+    .list.grid-view .thumb, .list.grid-view .thumb-media {
       width: 96px;
       height: 132px;
     }
-    .list.grid-view .thumb.thumb-video {
+    .list.grid-view .thumb.thumb-video, .list.grid-view .thumb-media.thumb-video {
       width: 156px;
       height: 88px;
     }
@@ -391,6 +392,56 @@
     .list.grid-view .arrow-btn {
       width: 42px;
       height: 30px;
+    }
+
+    /* Card de mensagem final */
+    .message-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .message-card label {
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 1rem;
+    }
+    .message-card textarea {
+      width: 100%;
+      min-height: 160px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .message-card textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    .message-preview {
+      background: var(--bg);
+      border: 1px dashed rgba(245, 185, 66, 0.45);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .message-preview-author {
+      font-weight: 800;
+      color: var(--gold);
+      font-size: 1rem;
+    }
+    .message-preview-quote {
+      color: var(--text);
+      margin-top: 6px;
+      white-space: pre-line;
+      line-height: 1.45;
     }
 
     /* Sidebar lateral direita */
@@ -493,7 +544,7 @@
     .podium-card.gold { border-color: rgba(245, 185, 66, 0.55); }
     .podium-card.silver { border-color: rgba(203, 213, 225, 0.45); }
     .podium-card.bronze { border-color: rgba(205, 127, 50, 0.45); }
-    .podium-card img {
+    .podium-card img, .podium-card video {
       width: 48px;
       height: 66px;
       object-fit: cover;
@@ -501,7 +552,7 @@
       flex-shrink: 0;
       border: 1px solid var(--border);
     }
-    .podium-card.video-mode img {
+    .podium-card.video-mode img, .podium-card.video-mode video {
       width: 88px;
       height: 50px;
     }
@@ -558,7 +609,7 @@
     .hover-preview.video-mode {
       width: 360px;
     }
-    .hover-preview img {
+    .hover-preview img, .hover-preview video {
       width: 100%;
       max-height: 360px;
       object-fit: cover;
@@ -577,7 +628,7 @@
       text-align: center;
     }
 
-    /* Modal de Vídeo */
+    /* Modal de Vídeo / Mídia */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -591,7 +642,7 @@
     }
     .modal-card {
       width: 100%;
-      max-width: 520px;
+      max-width: 560px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -625,6 +676,20 @@
       align-items: center;
       gap: 14px;
     }
+    .video-frame-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .video-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
     .modal-thumb {
       width: 150px;
       height: 205px;
@@ -640,7 +705,7 @@
       font-size: 0.9rem;
       color: var(--muted);
       line-height: 1.5;
-      max-width: 400px;
+      max-width: 440px;
     }
   </style>
 </head>
@@ -653,6 +718,7 @@
 
   <div class="hover-preview hidden" id="hover-preview">
     <img id="hover-preview-img" src="" alt="" />
+    <video id="hover-preview-video" class="hidden" autoplay loop muted playsinline></video>
     <div class="caption" id="hover-preview-caption"></div>
   </div>
 
@@ -663,14 +729,36 @@
         <button class="modal-close" onclick="closeVideoModal()">✕ Fechar</button>
       </div>
       <div class="modal-body">
+        <div class="video-frame-wrap hidden" id="video-frame-wrap">
+          <iframe
+            id="video-iframe"
+            title="Prévia do YouTube"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"
+          ></iframe>
+        </div>
         <img class="modal-thumb video-mode" id="video-modal-thumb" src="" alt="" />
-        <p class="modal-note">
-          O player embutido do YouTube bloqueia várias faixas com o Erro 153 neste ambiente. Abra direto no YouTube para assistir na íntegra:
+        <p class="modal-note" id="video-modal-note">
+          Se o player embutido falhar ou exibir erro de bloqueio, abra direto no YouTube:
         </p>
-        <a class="btn-gold" id="video-external-link" href="#" target="_blank" rel="noopener noreferrer">
-          ▶ Abrir no YouTube
-        </a>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+          <button type="button" class="pill-btn" id="video-embed-btn" onclick="toggleEmbedPlayer()">▶ Tentar player aqui</button>
+          <a class="btn-gold" id="video-external-link" href="#" target="_blank" rel="noopener noreferrer">
+            ↗ Abrir no YouTube
+          </a>
+        </div>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="media-modal" onclick="closeMediaModal()">
+    <div class="modal-card" style="max-width: 820px;" onclick="event.stopPropagation()">
+      <div class="modal-top">
+        <h3 id="media-modal-title">Visualização</h3>
+        <button class="modal-close" onclick="closeMediaModal()">✕ Fechar</button>
+      </div>
+      <div class="modal-body" id="media-modal-body"></div>
     </div>
   </div>
 
@@ -709,13 +797,26 @@
             </div>
             <p class="cat-desc" id="cat-desc"></p>
           </div>
-          <div class="view-toggle" role="group" aria-label="Modo de visualização">
+          <div class="view-toggle" id="view-toggle" role="group" aria-label="Modo de visualização">
             <button type="button" class="view-btn active" id="view-list-btn" onclick="setViewMode('list')">☰ Lista</button>
             <button type="button" class="view-btn" id="view-grid-btn" onclick="setViewMode('grid')">⊞ Grade</button>
           </div>
         </div>
 
         <div class="list" id="list"></div>
+
+        <div class="message-card hidden" id="message-card">
+          <label for="final-message-input">Sua mensagem para o encerramento da premiação</label>
+          <textarea
+            id="final-message-input"
+            placeholder="Deixe um recado, cornetada ou agradecimento para aparecer sob o seu nick no final da premiação..."
+            oninput="saveFinalMessage()"
+          ></textarea>
+          <div class="message-preview">
+            <div class="message-preview-author" id="message-preview-author">Seu nick</div>
+            <div class="message-preview-quote" id="message-preview-quote">Sua mensagem aparecerá aqui no final da premiação.</div>
+          </div>
+        </div>
 
         <div class="bottom-dock">
           <div class="podium-gallery" id="podium-gallery"></div>
@@ -726,7 +827,7 @@
               <div class="voter-inline hidden" id="voter-final-wrap">
                 <input id="voter-name" type="text" placeholder="Seu nick para enviar..." oninput="saveDraft()" />
               </div>
-              <button class="pill-btn" onclick="resetDraft()">Resetar ordem</button>
+              <button class="pill-btn" id="reset-btn" onclick="resetDraft()">Resetar ordem</button>
               <button class="pill-btn" id="prev-btn" onclick="prevCategory()">← Anterior</button>
               <button class="btn-gold" id="next-btn" onclick="nextCategory()">Próximo →</button>
               <button class="btn-gold hidden" id="submit-btn" onclick="submitVotes()">Enviar respostas</button>
@@ -774,10 +875,44 @@
       anime_overrated: "Anime Overrated",
       pior_protagonista: "Pior Protagonista",
       pior_personagem: "Pior Personagem",
-      pior_casal: "Pior Casal"
+      pior_casal: "Pior Casal",
+      casal_100_namoradas: "Melhor Casal Novo 100 Namoradas",
+      melhor_parente: "Melhor Parente",
+      dublagem_summer_pockets: "Melhor Dublagem Summer Pockets",
+      melhor_momento: "Melhor Momento",
+      melhor_gif: "Melhor GIF",
+      expressao_gil: "Melhor expressão"
+    };
+
+    const IMAGE_NAME_OVERRIDES = {
+      casal_100_namoradas: {
+        'Rentarou + Chiyo "Prima"': "Rentarou + Chiyo",
+        'Rentarou + Nadeshiko "Professora de Inglês"': "Rentarou + Nadeshiko",
+        'Rentarou + Yamame "Mina do Jardim"': "Rentarou + Yamame",
+        'Rentarou + Momi "Assediadora"': "Rentarou + Momi",
+        'Rentarou + Yaku "Vó"': "Rentarou + Yaku",
+        'Rentarou + Kishika "Bebê"': "Rentarou + Kishika"
+      },
+      dublagem_summer_pockets: {
+        'ISLAND KID C "Nhonho"': ["ISLAND KID C", "Island Kid C"]
+      },
+      melhor_momento: {
+        "CHARLIE MAKE LOVE": ["CHARLIE MAKE LOVE", "Charlie Make Love"],
+        "ISLAND KID C (CRIANÇA NHONHO)": ["ISLAND KID C", "Island Kid C", "ISLAND KID C CRIANCA NHONHO"],
+        "WITCH HAT VIROU PEDRA": ["WITCH HAT VIROU PEDRA", "Witch Hat Virou Pedra"]
+      },
+      melhor_gif: {
+        "Nomiki Mossad": ["Nomiki Mossad", "nomiki mossad"],
+        "Yuki se preparando pra dormir (gif kujima)": [
+          "Yuki se preparando pra dormir",
+          "Yuki se preparando pra dormir (gif kujima)",
+          "yuki se preparando pra dormir"
+        ]
+      }
     };
 
     const VIDEO_CATEGORIES = new Set(["melhor_abertura", "melhor_encerramento"]);
+    const GIF_CATEGORIES = new Set(["melhor_gif"]);
 
     const CAST_CATEGORIES = new Set([
       "melhor_protagonista",
@@ -808,10 +943,11 @@
       pior_casal: "As duplas com menos química ou mais questionáveis.",
       casal_100_namoradas: "Os novos casais da temporada de 100 Namoradas — ranqueie seus favoritos.",
       melhor_parente: "Pais, mães e familiares que merecem reconhecimento.",
-      dublagem_summer_pockets: "As performances mais marcantes (ou intankáveis) da dublagem de Summer Pockets.",
+      dublagem_summer_pockets: "Considerando todos os nossos momentos de Summer Pockets desse ano, trouxemos os maiores personagens! Votem de acordo com fator DUBLAGEM e fator gosto pelo personagem.\nTodos os personagens são belos, não quis deixar só fator dublagem nessa categoria pois achei que seria uma competição desnecessária já que o Island Kid C ganharia de lavada, dito isso escolham seus personagens favoritos no contexto geral (Gosto + melhor dublagem).",
       melhor_momento: "Os momentos mais lendários da call e da temporada.",
       melhor_gif: "Os melhores GIFs usados na resenha do grupo.",
-      expressao_gil: "A grande final: qual a melhor expressão do Gil?"
+      expressao_gil: "Os melhores termos utilizados na bolha principalmente do integrante Gil, alguns termos do dia a dia, outros termos que remetem a coisas grandiosas. Escolha sua favorita.",
+      mensagem_final: "Espaço livre para deixar uma mensagem que será exposta sob o seu nome no final da premiação."
     };
 
     const PLAYLISTS = {
@@ -880,6 +1016,10 @@
       "Devils' Crest"
     ];
 
+    function sortAlpha(arr) {
+      return [...arr].sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
+    }
+
     function slugifyFile(name) {
       return name
         .replace(/[\\/:*?"<>|]/g, " ")
@@ -887,12 +1027,20 @@
         .trim();
     }
 
-    function getImageFileBase(categoryId, title) {
-      let cleaned = title.replace(/"[^"]*"/g, " ");
-      if (CAST_CATEGORIES.has(categoryId)) {
-        cleaned = cleaned.replace(/\([^)]*\)/g, " ");
+    function getImageFileBases(categoryId, title) {
+      const override = IMAGE_NAME_OVERRIDES[categoryId]?.[title];
+      if (override) {
+        return Array.isArray(override) ? override.map(slugifyFile) : [slugifyFile(override)];
       }
-      return slugifyFile(cleaned);
+      let cleaned = title
+        .replace(/"[^"]*"/g, " ")
+        .replace(/\([^)]*\)/g, " ");
+      const base = slugifyFile(cleaned);
+      const titleCase = base
+        .split(" ")
+        .map(w => (w.length > 2 ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase()))
+        .join(" ");
+      return base === titleCase ? [base] : [base, titleCase];
     }
 
     function extractYoutubeId(url) {
@@ -912,12 +1060,26 @@
     function getImgCandidates(categoryId, title, fallbackLabel, index, videoUrl = "") {
       const fallback = getFallbackImg(fallbackLabel, index);
       const folder = CATEGORY_FOLDERS[categoryId];
-      const animeFallbacks = [];
+      const repoCandidates = [];
 
       if (folder) {
-        const baseName = encodeURIComponent(getImageFileBase(categoryId, title));
-        const baseUrl = `${GITHUB_RAW_BASE}/${encodeURIComponent(folder)}/${baseName}`;
-        animeFallbacks.push(`${baseUrl}.jpg`, `${baseUrl}.png`, `${baseUrl}.webp`);
+        const bases = getImageFileBases(categoryId, title);
+        const folderVariants = [folder];
+        if (categoryId === "expressao_gil") {
+          folderVariants.push("Melhor Expressao", "Melhor expressao", "Expressao");
+        }
+        const exts = GIF_CATEGORIES.has(categoryId)
+          ? [".gif", ".mp4", ".webp", ".png", ".jpg"]
+          : [".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4"];
+
+        for (const f of folderVariants) {
+          for (const b of bases) {
+            const baseUrl = `${GITHUB_RAW_BASE}/${encodeURIComponent(f)}/${encodeURIComponent(b)}`;
+            for (const ext of exts) {
+              repoCandidates.push(`${baseUrl}${ext}`);
+            }
+          }
+        }
       }
 
       if (VIDEO_CATEGORIES.has(categoryId)) {
@@ -926,14 +1088,13 @@
           return [
             `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
             `https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`,
-            ...animeFallbacks,
+            ...repoCandidates,
             fallback
           ];
         }
       }
 
-      if (!animeFallbacks.length) return [fallback];
-      return [...animeFallbacks, fallback];
+      return repoCandidates.length ? [...repoCandidates, fallback] : [fallback];
     }
 
     function getVideoUrl(kind, title) {
@@ -947,12 +1108,18 @@
         const title = raw.replace(/\?$/, "").trim();
         const videoUrl = getVideoUrl(videoKind, title);
         const imgs = getImgCandidates(categoryId, title, fallbackLabel, i, videoUrl);
+        const bases = getImageFileBases(categoryId, title);
+        const folder = CATEGORY_FOLDERS[categoryId];
+        const mp4Fallback = (GIF_CATEGORIES.has(categoryId) && folder && bases[0])
+          ? `${GITHUB_RAW_BASE}/${encodeURIComponent(folder)}/${encodeURIComponent(bases[0])}.mp4`
+          : "";
         return {
           id: `${fallbackLabel}_${i}_${title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`,
           title,
           sub: videoKind ? "Abrir atalho do vídeo no YouTube" : "",
           img: imgs[0],
           imgFallbacks: imgs.slice(1),
+          mp4Url: mp4Fallback,
           youtubeUrl: videoUrl
         };
       });
@@ -1139,21 +1306,23 @@
       },
       {
         id: "dublagem_summer_pockets",
-        name: "Melhor Dublagem Summer Pockets",
-        items: makeItems([
+        name: "Melhor Personagem Summer Pockets",
+        items: makeItems(sortAlpha([
           'Shiki Kamiyama "Mendiga"',
           'ISLAND KID C "Nhonho"',
           'Tenzen Kanou "Ping Pong"',
           'Umi Katou "Criança"',
           'Kyouko Misaki "Tia"',
           'Ryouichi Mitani "Pelado"',
-          "Hairi Takahara"
-        ], { categoryId: "dublagem_summer_pockets", fallbackLabel: "SP" })
+          "Hairi Takahara",
+          'Miki Nomura "Nomiki"',
+          "Ao Sorakado"
+        ]), { categoryId: "dublagem_summer_pockets", fallbackLabel: "SP" })
       },
       {
         id: "melhor_momento",
         name: "Melhor Momento",
-        items: makeItems([
+        items: makeItems(sortAlpha([
           "Wiki no Hololive",
           "CHARLIE MAKE LOVE",
           "WITCH HAT VIROU PEDRA",
@@ -1163,12 +1332,12 @@
           "RESENHA DO MODO CHICO FALANDO DA FAMILIA DE OUTROS INTEGRANTES",
           "SUMMER POCKETS TEL AVIV",
           "CAPETAS CREST 4 EPS TURCO IA"
-        ], { categoryId: "melhor_momento", fallbackLabel: "MM" })
+        ]), { categoryId: "melhor_momento", fallbackLabel: "MM" })
       },
       {
         id: "melhor_gif",
         name: "Melhor GIF",
-        items: makeItems([
+        items: makeItems(sortAlpha([
           "Eu grito choro e saio correndo",
           "Kujima cortando bambu",
           "Pode ser o fim",
@@ -1177,16 +1346,27 @@
           "Trajado pra Monkeyzada",
           "Yuki se preparando pra dormir (gif kujima)",
           "Nomiki Mossad"
-        ], { categoryId: "melhor_gif", fallbackLabel: "GF" })
+        ]), { categoryId: "melhor_gif", fallbackLabel: "GF" })
       },
       {
         id: "expressao_gil",
-        name: "Melhor expressão do Gil",
-        items: makeItems(["W", "Raiz", "Larp"], { categoryId: "expressao_gil", fallbackLabel: "G" })
+        name: "Melhor expressão",
+        items: makeItems(sortAlpha([
+          "W",
+          "Raiz",
+          "Larp",
+          "Modo Chico",
+          "Quarto Branco"
+        ]), { categoryId: "expressao_gil", fallbackLabel: "G" })
+      },
+      {
+        id: "mensagem_final",
+        name: "Mensagem Final",
+        items: []
       }
     ];
 
-    const DRAFT_KEY = "maw_iii_2026_draft_v3";
+    const DRAFT_KEY = "maw_iii_2026_draft_v4";
     let state = loadDraft();
     let activeTab = 0;
     let viewMode = "list";
@@ -1194,10 +1374,13 @@
     let bgmIndex = 0;
     let bgmEnabled = false;
     let bgmInitialized = false;
+    let currentModalVideoId = "";
+    let wasBgmPlayingBeforeModal = false;
 
     function cloneDefault() {
       return {
         voter: "",
+        finalMessage: "",
         visited: [0],
         categories: CATEGORIES.map(c => ({
           id: c.id,
@@ -1207,14 +1390,58 @@
       };
     }
 
+    function syncDraftOverrides(parsed) {
+      const defaultsById = new Map(CATEGORIES.map(c => [c.id, c]));
+      const synced = defaultsById.size ? CATEGORIES.map(def => {
+        const existing = (parsed.categories || []).find(c => c.id === def.id);
+        if (!existing || def.id === "mensagem_final") {
+          return {
+            id: def.id,
+            name: def.name,
+            items: def.items.map(it => ({ ...it, imgFallbacks: [...(it.imgFallbacks || [])] }))
+          };
+        }
+        const defByTitle = new Map(def.items.map(it => [it.title, it]));
+        const kept = existing.items
+          .filter(it => defByTitle.has(it.title))
+          .map(it => {
+            const fresh = defByTitle.get(it.title);
+            return {
+              ...it,
+              img: fresh.img,
+              imgFallbacks: [...(fresh.imgFallbacks || [])],
+              mp4Url: fresh.mp4Url,
+              youtubeUrl: fresh.youtubeUrl
+            };
+          });
+        const existingTitles = new Set(kept.map(it => it.title));
+        def.items.forEach(fresh => {
+          if (!existingTitles.has(fresh.title)) {
+            kept.push({ ...fresh, imgFallbacks: [...(fresh.imgFallbacks || [])] });
+          }
+        });
+        return {
+          id: def.id,
+          name: def.name,
+          items: kept
+        };
+      }) : parsed.categories;
+
+      return {
+        voter: parsed.voter || "",
+        finalMessage: parsed.finalMessage || "",
+        visited: Array.isArray(parsed.visited) ? parsed.visited : [0],
+        categories: synced
+      };
+    }
+
     function loadDraft() {
       try {
         const raw = localStorage.getItem(DRAFT_KEY);
         if (!raw) return cloneDefault();
         const parsed = JSON.parse(raw);
         if (!parsed.categories?.length) return cloneDefault();
-        if (!Array.isArray(parsed.visited)) parsed.visited = [0];
-        return parsed;
+        return syncDraftOverrides(parsed);
       } catch {
         return cloneDefault();
       }
@@ -1225,15 +1452,35 @@
     }
 
     function saveDraft() {
-      state.voter = document.getElementById("voter-name").value;
+      const voterInput = document.getElementById("voter-name");
+      if (voterInput) state.voter = voterInput.value;
       localStorage.setItem(DRAFT_KEY, JSON.stringify(state));
       document.getElementById("draft-status").textContent = "Rascunho salvo";
+      updateMessagePreview();
+    }
+
+    function saveFinalMessage() {
+      state.finalMessage = document.getElementById("final-message-input").value;
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(state));
+      document.getElementById("draft-status").textContent = "Rascunho salvo";
+      updateMessagePreview();
+    }
+
+    function updateMessagePreview() {
+      const authorEl = document.getElementById("message-preview-author");
+      const quoteEl = document.getElementById("message-preview-quote");
+      if (!authorEl || !quoteEl) return;
+      const nick = (state.voter || document.getElementById("voter-name")?.value || "").trim() || "Seu nick";
+      const msg = (state.finalMessage || "").trim() || "Sua mensagem aparecerá aqui no final da premiação.";
+      authorEl.textContent = nick;
+      quoteEl.textContent = msg;
     }
 
     function resetDraft() {
       if (!confirm("Voltar a ordem original de todas as categorias?")) return;
       state = cloneDefault();
       document.getElementById("voter-name").value = "";
+      document.getElementById("final-message-input").value = "";
       localStorage.removeItem(DRAFT_KEY);
       render();
     }
@@ -1272,6 +1519,7 @@
       document.getElementById("intro-screen").classList.add("hidden");
       document.getElementById("app-screen").classList.remove("hidden");
       document.getElementById("voter-name").value = state.voter || "";
+      document.getElementById("final-message-input").value = state.finalMessage || "";
       markVisited(activeTab);
       saveDraft();
       initBgmQueue();
@@ -1316,19 +1564,50 @@
         if (queue.length > 0) {
           const next = queue.shift();
           imgEl.dataset.fallbacks = encodeURIComponent(JSON.stringify(queue));
+          if (next.toLowerCase().endsWith(".mp4")) {
+            const video = document.createElement("video");
+            video.className = imgEl.className.replace("thumb", "thumb-media");
+            video.src = next;
+            video.autoplay = true;
+            video.loop = true;
+            video.muted = true;
+            video.playsInline = true;
+            video.style.cursor = "zoom-in";
+            const title = imgEl.dataset.title || "";
+            video.onclick = () => openMediaModal(decodeURIComponent(title), next, next);
+            video.onerror = () => {
+              const fallback = queue.shift();
+              if (fallback) {
+                imgEl.src = fallback;
+                video.replaceWith(imgEl);
+              }
+            };
+            imgEl.replaceWith(video);
+            return;
+          }
           imgEl.src = next;
         }
       } catch {}
     }
 
-    function showHoverPreview(event, src, title, isVideo = false) {
+    function showHoverPreview(event, src, title, isVideo = false, mp4Url = "") {
       if (window.matchMedia("(hover: none)").matches) return;
       const box = document.getElementById("hover-preview");
       const img = document.getElementById("hover-preview-img");
+      const vid = document.getElementById("hover-preview-video");
       const cap = document.getElementById("hover-preview-caption");
       box.classList.toggle("video-mode", isVideo);
-      img.src = src;
-      img.alt = title;
+      if (mp4Url && (src || "").toLowerCase().endsWith(".mp4")) {
+        img.classList.add("hidden");
+        vid.classList.remove("hidden");
+        vid.src = mp4Url;
+      } else {
+        vid.pause();
+        vid.classList.add("hidden");
+        img.classList.remove("hidden");
+        img.src = src;
+        img.alt = title;
+      }
       cap.textContent = title;
       box.classList.remove("hidden");
       moveHoverPreview(event);
@@ -1351,31 +1630,124 @@
     }
 
     function hideHoverPreview() {
+      const vid = document.getElementById("hover-preview-video");
+      if (vid) vid.pause();
       document.getElementById("hover-preview").classList.add("hidden");
     }
 
     function openVideoModal(title, url, thumb) {
       if (!url) return;
+      const audio = document.getElementById("bgm-audio");
+      wasBgmPlayingBeforeModal = Boolean(audio && !audio.paused);
+      if (wasBgmPlayingBeforeModal) audio.pause();
+
+      currentModalVideoId = extractYoutubeId(url);
       document.getElementById("video-modal-title").textContent = title;
+
       const modalThumb = document.getElementById("video-modal-thumb");
       modalThumb.classList.add("video-mode");
-      modalThumb.src = thumb || "";
+      modalThumb.src = currentModalVideoId
+        ? `https://i.ytimg.com/vi/${currentModalVideoId}/hqdefault.jpg`
+        : (thumb || "");
+      modalThumb.classList.remove("hidden");
+
+      const wrap = document.getElementById("video-frame-wrap");
+      const iframe = document.getElementById("video-iframe");
+      iframe.src = "";
+      wrap.classList.add("hidden");
+
+      const embedBtn = document.getElementById("video-embed-btn");
+      embedBtn.classList.toggle("hidden", !currentModalVideoId);
+      embedBtn.textContent = "▶ Tentar player aqui";
+
       document.getElementById("video-external-link").href = url;
       document.getElementById("video-modal").classList.remove("hidden");
     }
 
+    function toggleEmbedPlayer() {
+      if (!currentModalVideoId) return;
+      const wrap = document.getElementById("video-frame-wrap");
+      const iframe = document.getElementById("video-iframe");
+      const modalThumb = document.getElementById("video-modal-thumb");
+      const embedBtn = document.getElementById("video-embed-btn");
+
+      const opening = wrap.classList.contains("hidden");
+      if (opening) {
+        iframe.src = `https://www.youtube-nocookie.com/embed/${currentModalVideoId}?autoplay=1&rel=0`;
+        wrap.classList.remove("hidden");
+        modalThumb.classList.add("hidden");
+        embedBtn.textContent = "🖼 Mostrar capa";
+      } else {
+        iframe.src = "";
+        wrap.classList.add("hidden");
+        modalThumb.classList.remove("hidden");
+        embedBtn.textContent = "▶ Tentar player aqui";
+      }
+    }
+
     function closeVideoModal() {
+      const iframe = document.getElementById("video-iframe");
+      iframe.src = "";
+      document.getElementById("video-frame-wrap").classList.add("hidden");
       document.getElementById("video-modal").classList.add("hidden");
+      currentModalVideoId = "";
+
+      if (wasBgmPlayingBeforeModal && bgmEnabled) {
+        playBgm(true);
+      }
+      wasBgmPlayingBeforeModal = false;
+    }
+
+    function openMediaModal(title, src, mp4Url = "") {
+      const body = document.getElementById("media-modal-body");
+      document.getElementById("media-modal-title").textContent = title;
+      const isMp4 = (src || "").toLowerCase().endsWith(".mp4");
+      const url = isMp4 ? src : (mp4Url || src);
+
+      if ((url || "").toLowerCase().endsWith(".mp4") && isMp4) {
+        body.innerHTML = `
+          <video
+            src="${url}"
+            autoplay
+            loop
+            muted
+            playsinline
+            controls
+            style="width:100%; max-height:72vh; border-radius:12px; background:#000;"
+          ></video>
+        `;
+      } else {
+        body.innerHTML = `
+          <img
+            src="${src}"
+            alt="${title}"
+            style="max-width:100%; max-height:72vh; object-fit:contain; border-radius:12px;"
+          />
+        `;
+      }
+      document.getElementById("media-modal").classList.remove("hidden");
+    }
+
+    function closeMediaModal() {
+      const body = document.getElementById("media-modal-body");
+      const vid = body.querySelector("video");
+      if (vid) vid.pause();
+      body.innerHTML = "";
+      document.getElementById("media-modal").classList.add("hidden");
     }
 
     function renderPodiumGallery(cat) {
+      const gallery = document.getElementById("podium-gallery");
+      if (cat.id === "mensagem_final") {
+        gallery.innerHTML = "";
+        return;
+      }
       const isVideo = VIDEO_CATEGORIES.has(cat.id);
       const tiers = [
         { cls: "gold", label: "🥇 1º Lugar" },
         { cls: "silver", label: "🥈 2º Lugar" },
         { cls: "bronze", label: "🥉 3º Lugar" }
       ];
-      const gallery = document.getElementById("podium-gallery");
       gallery.innerHTML = cat.items.slice(0, 3).map((it, i) => {
         const tier = tiers[i];
         const fallbacksEncoded = encodeURIComponent(JSON.stringify(it.imgFallbacks || []));
@@ -1398,12 +1770,16 @@
 
     function renderSidebar(cat) {
       const podium = document.getElementById("podium-box");
-      podium.innerHTML = cat.items.slice(0, 3).map((it, i) => `
-        <div class="podium-item">
-          <span class="podium-pos">${i + 1}º</span>
-          <span>${it.title}</span>
-        </div>
-      `).join("");
+      if (cat.id === "mensagem_final") {
+        podium.innerHTML = `<div class="podium-item"><span>Etapa final: recado sob o seu nick.</span></div>`;
+      } else {
+        podium.innerHTML = cat.items.slice(0, 3).map((it, i) => `
+          <div class="podium-item">
+            <span class="podium-pos">${i + 1}º</span>
+            <span>${it.title}</span>
+          </div>
+        `).join("");
+      }
 
       const visitedCount = state.visited.length;
       document.getElementById("progress-title").textContent =
@@ -1441,96 +1817,110 @@
       });
 
       const cat = state.categories[activeTab];
+      const isMessageTab = cat.id === "mensagem_final";
       const isVideo = VIDEO_CATEGORIES.has(cat.id);
+
       document.getElementById("cat-title").textContent = cat.name;
-      document.getElementById("cat-count").textContent = `${cat.items.length} concorrentes`;
+      document.getElementById("cat-count").textContent = isMessageTab ? "Opcional" : `${cat.items.length} concorrentes`;
       document.getElementById("cat-desc").textContent = CATEGORY_DESCRIPTIONS[cat.id] || "";
 
-      const listEl = document.getElementById("list");
-      listEl.classList.toggle("grid-view", viewMode === "grid");
-      listEl.innerHTML = "";
+      document.getElementById("view-toggle").classList.toggle("hidden", isMessageTab);
+      document.getElementById("reset-btn").classList.toggle("hidden", isMessageTab);
+      document.getElementById("list").classList.toggle("hidden", isMessageTab);
+      document.getElementById("message-card").classList.toggle("hidden", !isMessageTab);
 
-      cat.items.forEach((item, idx) => {
-        const row = document.createElement("div");
-        const medalCls = idx < 3 ? ` pos-${idx + 1}` : "";
-        row.className = `item${medalCls}`;
-        row.draggable = true;
+      if (isMessageTab) {
+        document.getElementById("final-message-input").value = state.finalMessage || "";
+        updateMessagePreview();
+      } else {
+        const listEl = document.getElementById("list");
+        listEl.classList.toggle("grid-view", viewMode === "grid");
+        listEl.innerHTML = "";
 
-        const rankOptions = cat.items
-          .map((_, posIdx) => `<option value="${posIdx}" ${posIdx === idx ? "selected" : ""}>${posIdx + 1}º lugar${posIdx === idx ? " (atual)" : ""}</option>`)
-          .join("");
+        cat.items.forEach((item, idx) => {
+          const row = document.createElement("div");
+          const medalCls = idx < 3 ? ` pos-${idx + 1}` : "";
+          row.className = `item${medalCls}`;
+          row.draggable = true;
 
-        const rankHtml = `
-          <div class="rank-wrap" title="Clique para escolher a posição">
-            <div class="rank">${idx + 1}º</div>
-            <select
-              class="rank-select"
-              aria-label="Mover ${item.title} para qual posição"
-              onchange="moveToPosition(${idx}, Number(this.value))"
-            >
-              ${rankOptions}
-            </select>
-          </div>
-        `;
+          const rankOptions = cat.items
+            .map((_, posIdx) => `<option value="${posIdx}" ${posIdx === idx ? "selected" : ""}>${posIdx + 1}º lugar${posIdx === idx ? " (atual)" : ""}</option>`)
+            .join("");
 
-        const hasYt = Boolean(item.youtubeUrl);
-        const ytHtml = isVideo
-          ? `<button type="button" class="yt-btn ${hasYt ? "" : "disabled"}" data-title="${encodeURIComponent(item.title)}" data-url="${encodeURIComponent(item.youtubeUrl)}" data-thumb="${encodeURIComponent(item.img)}" onclick="openVideoModal(decodeURIComponent(this.dataset.title), decodeURIComponent(this.dataset.url), decodeURIComponent(this.dataset.thumb))">▶ Vídeo</button>`
-          : "";
-
-        const fallbacksEncoded = encodeURIComponent(JSON.stringify(item.imgFallbacks || []));
-
-        const imgHtml = `
-          <img
-            class="thumb${isVideo ? " thumb-video" : ""}"
-            src="${item.img}"
-            alt="${item.title}"
-            loading="lazy"
-            data-fallbacks="${fallbacksEncoded}"
-            data-title="${encodeURIComponent(item.title)}"
-            data-video="${isVideo ? "1" : "0"}"
-            onmouseenter="showHoverPreview(event, this.currentSrc || this.src, decodeURIComponent(this.dataset.title), this.dataset.video === '1')"
-            onmousemove="moveHoverPreview(event)"
-            onmouseleave="hideHoverPreview()"
-            onerror="handleImgError(this, this.dataset.fallbacks)"
-          />
-        `;
-
-        const metaHtml = `
-          <div class="meta">
-            <div class="title">${item.title}</div>
-            ${item.sub ? `<div class="sub">${item.sub}</div>` : ""}
-          </div>
-        `;
-
-        const actionsHtml = `
-          <div class="actions-col">
-            ${ytHtml}
-            <div class="arrows">
-              <button class="arrow-btn" onclick="move(${idx}, -1)" title="Subir">▲</button>
-              <button class="arrow-btn" onclick="move(${idx}, 1)" title="Descer">▼</button>
+          const rankHtml = `
+            <div class="rank-wrap" title="Clique para escolher a posição">
+              <div class="rank">${idx + 1}º</div>
+              <select
+                class="rank-select"
+                aria-label="Mover ${item.title} para qual posição"
+                onchange="moveToPosition(${idx}, Number(this.value))"
+              >
+                ${rankOptions}
+              </select>
             </div>
-          </div>
-        `;
+          `;
 
-        row.innerHTML = viewMode === "grid"
-          ? `<div class="grid-top">${rankHtml}${imgHtml}${metaHtml}</div>${actionsHtml}`
-          : `${rankHtml}${imgHtml}${metaHtml}${actionsHtml}`;
+          const hasYt = Boolean(item.youtubeUrl);
+          const ytHtml = isVideo
+            ? `<button type="button" class="yt-btn ${hasYt ? "" : "disabled"}" data-title="${encodeURIComponent(item.title)}" data-url="${encodeURIComponent(item.youtubeUrl)}" data-thumb="${encodeURIComponent(item.img)}" onclick="openVideoModal(decodeURIComponent(this.dataset.title), decodeURIComponent(this.dataset.url), decodeURIComponent(this.dataset.thumb))">▶ Vídeo</button>`
+            : "";
 
-        row.addEventListener("dragstart", () => { dragFrom = idx; row.classList.add("dragging"); hideHoverPreview(); });
-        row.addEventListener("dragend", () => { row.classList.remove("dragging"); });
-        row.addEventListener("dragover", e => e.preventDefault());
-        row.addEventListener("drop", () => {
-          if (dragFrom === null || dragFrom === idx) return;
-          const [moved] = cat.items.splice(dragFrom, 1);
-          cat.items.splice(idx, 0, moved);
-          dragFrom = null;
-          saveDraft();
-          render();
+          const fallbacksEncoded = encodeURIComponent(JSON.stringify(item.imgFallbacks || []));
+
+          const imgHtml = `
+            <img
+              class="thumb${isVideo ? " thumb-video" : ""}"
+              src="${item.img}"
+              alt="${item.title}"
+              loading="lazy"
+              data-fallbacks="${fallbacksEncoded}"
+              data-title="${encodeURIComponent(item.title)}"
+              data-video="${isVideo ? "1" : "0"}"
+              data-mp4="${encodeURIComponent(item.mp4Url || "")}"
+              onclick="openMediaModal(decodeURIComponent(this.dataset.title), this.currentSrc || this.src, decodeURIComponent(this.dataset.mp4))"
+              onmouseenter="showHoverPreview(event, this.currentSrc || this.src, decodeURIComponent(this.dataset.title), this.dataset.video === '1', decodeURIComponent(this.dataset.mp4))"
+              onmousemove="moveHoverPreview(event)"
+              onmouseleave="hideHoverPreview()"
+              onerror="handleImgError(this, this.dataset.fallbacks)"
+            />
+          `;
+
+          const metaHtml = `
+            <div class="meta">
+              <div class="title">${item.title}</div>
+              ${item.sub ? `<div class="sub">${item.sub}</div>` : ""}
+            </div>
+          `;
+
+          const actionsHtml = `
+            <div class="actions-col">
+              ${ytHtml}
+              <div class="arrows">
+                <button class="arrow-btn" onclick="move(${idx}, -1)" title="Subir">▲</button>
+                <button class="arrow-btn" onclick="move(${idx}, 1)" title="Descer">▼</button>
+              </div>
+            </div>
+          `;
+
+          row.innerHTML = viewMode === "grid"
+            ? `<div class="grid-top">${rankHtml}${imgHtml}${metaHtml}</div>${actionsHtml}`
+            : `${rankHtml}${imgHtml}${metaHtml}${actionsHtml}`;
+
+          row.addEventListener("dragstart", () => { dragFrom = idx; row.classList.add("dragging"); hideHoverPreview(); });
+          row.addEventListener("dragend", () => { row.classList.remove("dragging"); });
+          row.addEventListener("dragover", e => e.preventDefault());
+          row.addEventListener("drop", () => {
+            if (dragFrom === null || dragFrom === idx) return;
+            const [moved] = cat.items.splice(dragFrom, 1);
+            cat.items.splice(idx, 0, moved);
+            dragFrom = null;
+            saveDraft();
+            render();
+          });
+
+          listEl.appendChild(row);
         });
-
-        listEl.appendChild(row);
-      });
+      }
 
       renderPodiumGallery(cat);
       renderSidebar(cat);
@@ -1570,6 +1960,7 @@
 
     async function submitVotes() {
       const voter = document.getElementById("voter-name").value.trim();
+      const finalMessage = (state.finalMessage || "").trim();
       const msg = document.getElementById("submit-msg");
       const btn = document.getElementById("submit-btn");
 
@@ -1582,11 +1973,14 @@
       const payload = {
         submittedAt: new Date().toISOString(),
         voter,
-        rankings: state.categories.map(cat => ({
-          categoryId: cat.id,
-          categoryName: cat.name,
-          order: cat.items.map((it, i) => ({ position: i + 1, title: it.title }))
-        }))
+        finalMessage,
+        rankings: state.categories
+          .filter(cat => cat.id !== "mensagem_final")
+          .map(cat => ({
+            categoryId: cat.id,
+            categoryName: cat.name,
+            order: cat.items.map((it, i) => ({ position: i + 1, title: it.title }))
+          }))
       };
 
       btn.disabled = true;
@@ -1611,7 +2005,10 @@
     }
 
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape") closeVideoModal();
+      if (e.key === "Escape") {
+        closeVideoModal();
+        closeMediaModal();
+      }
     });
   </script>
 </body>
