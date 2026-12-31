@@ -269,7 +269,13 @@
       flex-direction: column;
       align-items: center;
       gap: 10px;
-      background: rgba(0, 0, 0, 0.14);
+      background: transparent;
+    }
+    .intro-trophy-art {
+      display: block;
+      width: 100%;
+      max-width: 465px;
+      height: auto;
     }
     .intro-trophy-label {
       font-family: var(--font-meta);
@@ -634,6 +640,76 @@
     .item.pos-2 .rank { background: var(--rank-2-position); color: var(--text-on-plum); border-color: var(--rank-2-position); }
     .item.pos-3 .rank { background: var(--rank-3-position); color: var(--text-on-plum); border-color: var(--rank-3-position); }
     .rank-select { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .rank-trigger {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      border-radius: var(--radius-control);
+    }
+    .rank-trigger:focus-visible {
+      outline: 2px solid var(--raspberry);
+      outline-offset: 2px;
+    }
+    .rank-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      z-index: 55;
+      min-width: 148px;
+      max-height: 240px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-panel);
+      padding: 4px;
+      box-shadow: 0 8px 20px rgba(34, 27, 37, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .rank-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 6px 10px;
+      border: none;
+      border-radius: var(--radius-control);
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-meta);
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .rank-option:hover,
+    .rank-option:focus-visible {
+      background: var(--surface-muted);
+      outline: none;
+    }
+    .rank-option.is-current {
+      background: var(--raspberry);
+      color: var(--text-on-plum);
+      font-weight: 700;
+    }
+    .rank-option.is-current:hover,
+    .rank-option.is-current:focus-visible {
+      background: var(--raspberry);
+      color: var(--text-on-plum);
+    }
+    @media (max-width: 820px) {
+      .rank-trigger, .rank-menu { display: none !important; }
+    }
+    @media (min-width: 821px) {
+      .rank-wrap .rank-select { display: none; }
+    }
 
     .thumb, .thumb-media {
       width: 34px;
@@ -984,6 +1060,90 @@
       font-size: 11px;
       color: var(--text-muted);
     }
+
+    .mobile-cat-jump {
+      display: none;
+      margin-bottom: 14px;
+    }
+    .mobile-cat-jump label {
+      display: block;
+      font-family: var(--font-meta);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .mobile-cat-jump select {
+      width: 100%;
+      min-height: 44px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-control);
+      padding: 8px 12px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    @media (max-width: 980px) {
+      .mobile-cat-jump { display: block; }
+      .arrow-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 14px;
+      }
+    }
+    .thumb-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      cursor: zoom-in;
+      flex-shrink: 0;
+      display: block;
+      border-radius: var(--radius-thumb);
+      line-height: 0;
+    }
+    .thumb-btn:focus-visible {
+      outline: 2px solid var(--raspberry);
+      outline-offset: 2px;
+    }
+    .cat-header h1 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 53px;
+      line-height: 62px;
+      color: var(--text);
+    }
+    .cat-header.is-video h1 {
+      font-size: 47px;
+      line-height: 56px;
+    }
+    dialog.media-dialog {
+      width: calc(100% - 36px);
+      max-width: 720px;
+      margin: auto;
+      padding: 0;
+      background: var(--surface);
+      border: 1px solid var(--plum);
+      border-radius: var(--radius-panel);
+      overflow: hidden;
+      color: var(--text);
+    }
+    dialog.media-dialog::backdrop {
+      background: rgba(34, 27, 37, 0.72);
+    }
+    .dup-warning {
+      background: var(--status-review-bg);
+      color: var(--text);
+      border: 1px solid var(--amber);
+      border-radius: var(--radius-control);
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -1009,15 +1169,13 @@
     <div class="caption" id="hover-preview-caption"></div>
   </div>
 
-  <div class="modal-backdrop hidden" id="media-modal" onclick="closeMediaModal()">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <div class="modal-top">
-        <h3 id="media-modal-title">Visualização</h3>
-        <button class="btn-control" onclick="closeMediaModal()">✕ Fechar</button>
-      </div>
-      <div class="modal-body" id="media-modal-body"></div>
+  <dialog class="media-dialog" id="media-modal" aria-labelledby="media-modal-title">
+    <div class="modal-top">
+      <h3 id="media-modal-title">Visualização</h3>
+      <button type="button" class="btn-control" onclick="closeMediaModal()">✕ Fechar</button>
     </div>
-  </div>
+    <div class="modal-body" id="media-modal-body"></div>
+  </dialog>
 
   <section class="intro-screen" id="intro-screen">
     <div class="intro-hero">
@@ -1035,22 +1193,14 @@
         </div>
       </div>
       <div class="intro-trophy-box">
-        <span class="intro-trophy-label">Fig. 01 / Troféu da casa</span>
-        <svg viewBox="0 0 72 96" width="84" height="112" fill="none" aria-hidden="true">
-          <circle cx="20" cy="18" r="6.5" fill="#F8C667" />
-          <circle cx="52" cy="18" r="6.5" fill="#F8C667" />
-          <circle cx="36" cy="18" r="11.5" fill="#F8C667" />
-          <ellipse cx="36" cy="21" rx="7.2" ry="5.5" fill="#302036" opacity="0.45" />
-          <circle cx="32.5" cy="17.5" r="1.4" fill="#221B25" />
-          <circle cx="39.5" cy="17.5" r="1.4" fill="#221B25" />
-          <path d="M32.5 22.5c2.2 1.8 4.8 1.8 7 0" stroke="#221B25" stroke-width="1.5" stroke-linecap="round" />
-          <path d="M29 30h14l3.5 34H25.5L29 30Z" fill="#F8C667" />
-          <path d="M27 36c-6 4-8 12-5 19l4-2-1-17Z" fill="#F8C667" />
-          <path d="M45 36c6 4 8 12 5 19l-4-2 1-17Z" fill="#F8C667" />
-          <path d="M45 60c11 0 16-8 12-16" stroke="#F8C667" stroke-width="4.2" stroke-linecap="round" />
-          <path d="M24 66h24l6 19H18l6-19Z" fill="#523D56" stroke="#F8C667" stroke-width="1.6" />
-          <rect x="14" y="85" width="44" height="6.5" rx="2.5" fill="#F8C667" />
-        </svg>
+        <span class="intro-trophy-label">Monkeyzada ao prestigiar o final de Sasaki &amp; Peeps</span>
+        <img
+          class="intro-trophy-art"
+          src="./LOGO MAW 3.png"
+          alt="Troféu da Monkeyzada com o rosto de um macaco e estrelas ao redor"
+          width="465"
+          height="314"
+        />
       </div>
     </div>
 
@@ -1076,8 +1226,8 @@
   <main class="app hidden" id="app-screen">
     <section class="confirm-layout hidden" id="confirm-layout" aria-live="polite">
       <div class="confirm-banner">
-        <span class="confirm-badge">✓ Registro confirmado</span>
-        <div class="confirm-title">Voto registrado!</div>
+        <span class="confirm-badge">✓ Voto enviado</span>
+        <div class="confirm-title">Voto enviado!</div>
         <p class="confirm-lead" id="confirm-lead"></p>
         <div class="confirm-grid-meta">
           <div>
@@ -1090,7 +1240,7 @@
           </div>
         </div>
         <div class="confirm-actions">
-          <button class="btn-amber" type="button" onclick="downloadConfirmedTxt()">↓ Baixar comprovante .txt</button>
+          <button class="btn-amber" type="button" onclick="downloadConfirmedTxt()">↓ Baixar cópia .txt</button>
           <button class="btn-control" type="button" onclick="reviewCategoriesAfterSubmit()">Revisar categorias →</button>
         </div>
         <div class="intro-cta-meta">O comprovante guarda uma cópia do seu voto.</div>
@@ -1105,6 +1255,10 @@
     </section>
 
     <div id="voting-stage">
+      <div class="mobile-cat-jump" id="mobile-cat-jump">
+        <label for="mobile-cat-select">Ir para categoria</label>
+        <select id="mobile-cat-select" onchange="goToCategory(Number(this.value))"></select>
+      </div>
       <section class="stage-banner" id="stage-banner">
         <div>
           <div class="stage-kicker" id="stage-kicker">Etapa 01 de 20</div>
@@ -1119,7 +1273,7 @@
           <div class="cat-header" id="cat-header">
             <div style="max-width: 760px;">
               <div class="cat-kicker-row" id="cat-kicker"></div>
-              <h2 id="cat-title"></h2>
+              <h1 id="cat-title"></h1>
               <p class="cat-desc" id="cat-desc"></p>
             </div>
             <div class="view-toggle" id="view-toggle" role="group" aria-label="Modo de visualização">
@@ -1137,19 +1291,18 @@
 
           <div class="message-layout hidden" id="message-layout">
             <div class="message-card">
-              <div class="cat-kicker-row">01 / Seu recado</div>
-              <label for="final-message-input">Últimas palavras?</label>
-              <p class="cat-desc" style="margin-top:0;">Pode mandar elogio, desabafo ou aquela cornetada com carinho.</p>
+              <label for="final-message-input">Deixe sua mensagem abaixo</label>
               <textarea id="final-message-input" placeholder="Se meu top 1 não ganhar, vou pedir recontagem no Discord." oninput="saveFinalMessage()"></textarea>
 
               <div class="cat-kicker-row" style="margin-top:8px;">02 / Assine seu voto</div>
-              <label for="voter-name" style="font-size:20px;line-height:26px;">Seu nick no Discord</label>
+              <label for="voter-name" style="font-size:20px;line-height:26px;">Nome do integrante</label>
               <input id="voter-name" class="voter-field-input" type="text" placeholder="@seu_nick" oninput="saveDraft()" />
 
               <div class="confirm-actions" style="margin-top:6px;">
                 <button class="btn-control" type="button" onclick="prevCategory()">← Voltar às categorias</button>
                 <button class="btn-raspberry" id="submit-btn" type="button" onclick="submitVotes()">Enviar respostas →</button>
               </div>
+              <div class="dup-warning hidden" id="dup-warning"></div>
               <div class="msg" id="submit-msg">Os votos serão enviados diretamente para a planilha da premiação.</div>
             </div>
 
@@ -1164,7 +1317,8 @@
             <div class="podium-gallery" id="podium-gallery"></div>
             <div class="footer-controls">
               <button class="btn-control hidden" id="download-txt-btn" type="button" onclick="downloadConfirmedTxt()">↓ .txt</button>
-              <button class="btn-control" id="reset-btn" onclick="resetDraft()">↺ Resetar ordem</button>
+              <button class="btn-control" id="reset-btn" onclick="resetDraft()">↺ Resetar categoria</button>
+              <button class="btn-control" id="clear-draft-btn" onclick="clearAllDraft()">🗑 Apagar rascunho</button>
               <button class="btn-control" id="prev-btn" onclick="prevCategory()">← Anterior</button>
               <button class="btn-amber" id="next-btn" onclick="nextCategory()">Próximo →</button>
             </div>
@@ -1191,7 +1345,7 @@
 
   <script>
     const APPS_SCRIPT_URL =
-      "https://script.google.com/macros/s/AKfycbzD4ym9KLJ2R7Ib871fV-1OvXF5rc2Ubgzf7wpZqteY2BOYm8pzIlPuMyzL0QGyo9EDVw/exec";
+      "https://script.google.com/macros/s/AKfycbxjmNhq1LcBOrIEqa8g61cWa156IpiVNFH_tv1FZ2v8oRjoYoIDckbXSMKcVWHUOZgw8A/exec";
     const BGM_TRACKS = [
       "https://raw.githubusercontent.com/waketm/MAW/main/MAW%2026/bgm-1.mp3",
       "https://raw.githubusercontent.com/waketm/MAW/main/MAW%2026/bgm-2.mp3"
@@ -1211,7 +1365,7 @@
       anime_surpreendeu: { "Even the Student Council Has Its Holes!": "Even the Student Council Has Its Holes!.png", "In the Clear Moonlit Dusk": "In the Clear Moonlit Dusk.jpg", "KAIJU GIRL CARAMELISE": "KAIJU GIRL CARAMELISE.png", "Nia Liston: The Merciless Maiden": "Nia Liston The Merciless Maiden.png", "The Darwin Incident": "The Darwin Incident.jpg", "Young Ladies Don't Play Fighting Games": "Young Ladies Don't Play Fighting Games.png" },
       melhor_anime: { "Devils' Crest": "Devils' Crest.jpg", "Even the Student Council Has Its Holes!": "Even the Student Council Has Its Holes!.png", "FX Fighter Kurumi-chan": "FX Fighter Kurumi-chan.png", "Fate/strange Fake": "Fate strange Fake.png", "In the Clear Moonlit Dusk": "In the Clear Moonlit Dusk.jpg", "KAIJU GIRL CARAMELISE": "KAIJU GIRL CARAMELISE.png", "Kujima: Why Sing, When You Can Warble?": "Kujima Why Sing, When You Can Warble.jpg", "Magilumiere Magical Girls Inc. Season 2": "Magilumiere Magical Girls Inc. Season 2.jpg", "Nia Liston: The Merciless Maiden": "Nia Liston The Merciless Maiden.png", "Reborn as a Vending Machine, I Now Wander the Dungeon Season 3": "Reborn as a Vending Machine, I Now Wander the Dungeon Season 3.jpg", "Rooster Fighter": "Rooster Fighter.jpg", "Sasaki and Peeps Season 2": "Sasaki and Peeps Season 2.jpg", "TRIGUN STARGAZE": "TRIGUN STARGAZE.jpg", "The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 3": "The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 3.jpg", "The Darwin Incident": "The Darwin Incident.jpg", "Witch Hat Atelier": "Witch Hat Atelier.jpg", "Young Ladies Don't Play Fighting Games": "Young Ladies Don't Play Fighting Games.png" },
       melhor_antagonista: { "Arisa Fujimiya \"Pirralha\" (Young Ladies Don't Play Fighting Games)": "Arisa Fujimiya.png", "Meifu no Ou (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)": "Meifu no Ou.png", "Nai \"Mjão\" (TRIGUN STARGAZE)": "Nai.jpg", "Rivera Feyerabend \"Obama\" (The Darwin Incident)": "Rivera Feyerabend.jpg", "Shou Manao \"Jax\" (Magilumiere Magical Girls Inc. Season 2)": "Shou Manao.jpg", "Takuto Ouji (In the Clear Moonlit Dusk)": "Takuto Ouji.jpg" },
-      melhor_casal: { "Aya + Mio (Young Ladies Don't Play Fighting Games)": "Aya + Mio.jpg", "Caixeta + Lammis (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)": "Caixeta + Lammis.jpg", "Charlie + Lucy (The Darwin Incident)": "Charlie + Lucy.png", "Keiji + Elizabeth (Rooster Fighter)": "Keiji + Elizabeth.jpg", "Kuroe + Arata (KAIJU GIRL CARAMELISE)": "Kuroe + Arata.jpg", "Sasaki + Shizuka (Sasaki and Peeps Season 2)": "Sasaki + Shizuka.jpg", "Ume + Hisako (Even the Student Council Has Its Holes!)": "Ume + Hisako.jpg", "Yoi + Ichimura (In the Clear Moonlit Dusk)": "Yoi + Ichimura.jpg" },
+      melhor_casal: { "Aya + Mio (Young Ladies Don't Play Fighting Games)": "Aya + Mio.jpg", "Ume + Michinoku (Even the Student Council Has Its Holes!)": "Ume + Michinoku.jpg", "Charlie + Lucy (The Darwin Incident)": "Charlie + Lucy.png", "Keiji + Elizabeth (Rooster Fighter)": "Keiji + Elizabeth.jpg", "Kuroe + Arata (KAIJU GIRL CARAMELISE)": "Kuroe + Arata.jpg", "Sasaki + Shizuka (Sasaki and Peeps Season 2)": "Sasaki + Shizuka.jpg", "Ume + Hisako (Even the Student Council Has Its Holes!)": "Ume + Hisako.jpg", "Yoi + Ichimura (In the Clear Moonlit Dusk)": "Yoi + Ichimura.jpg" },
       casal_100_namoradas: { "Rentarou + Chiyo \"Prima\"": "Rentarou + Chiyo.jpg", "Rentarou + Kishika \"Bebê\"": "Rentarou + Kishika.jpg", "Rentarou + Momi \"Assediadora\"": "Rentarou + Momi.jpg", "Rentarou + Nadeshiko \"Professora de Inglês\"": "Rentarou + Nadeshiko.png", "Rentarou + Yaku \"Vó\"": "Rentarou + Yaku.jpg", "Rentarou + Yamame \"Mina do Jardim\"": "Rentarou + Yamame.png" },
       dublagem_summer_pockets: { "Ao Sorakado": "Ao Sorakado.jpg", "Hairi Takahara": "Hairi Takahara.jpg", "Island Kid C \"Nhonho\"": "Island Kid C.png", "Kyouko Misaki \"Tia\"": "Kyouko Misaki.png", "Miki Nomura \"Nomiki\"": "Miki Nomura.png", "Ryouichi Mitani \"Pelado\"": "Ryouichi Mitani.png", "Shiki Kamiyama \"Mendiga\"": "Shiki Kamiyama.jpg", "Tenzen Kanou \"Ping Pong\"": "Tenzen Kanou.jpg", "Umi Katou \"Criança\"": "Umi Katou.png" },
       expressao_gil: { "Larp": "larp.png", "Modo Chico": "modo chico.png", "Quarto Branco": "quarto branco.mp4", "Raiz": "raiz.png", "W": "w.jpg" },
@@ -1227,26 +1381,26 @@
     };
     const VIDEO_CATEGORIES = new Set(["melhor_abertura", "melhor_encerramento"]);
     const CATEGORY_DESCRIPTIONS = {
-      melhor_anime: "Do favorito absoluto ao último da fila: coloque os 17 animes em ordem.",
-      anime_surpreendeu: "Aquele que chegou sem muita expectativa e entregou mais do que esperávamos.",
-      melhor_protagonista: "O protagonista que mais fez valer o cachê.",
-      melhor_antagonista: "Pilantras, vagabundos e destruidores de sonhos — mas aura não falta neles.",
-      melhor_personagem: "A categoria mais difícil da história. Boa sorte aos concorrentes.",
-      melhor_casal: "A melhor química da temporada.",
-      melhor_mascote: "Nossos massacotes de 2026 by Chaves.",
-      melhor_abertura: "Qual abertura você nunca pulou? Playlist: https://www.youtube.com/playlist?list=PLNkA_YRf5cxc",
-      melhor_encerramento: "Qual encerramento merece fechar a noite? Playlist: https://www.youtube.com/playlist?list=PLEUfmxVSXP5Y",
-      anime_overrated: "O anime que entregou menos em relação ao que era esperado antes da Monkeyzada.",
-      pior_protagonista: "A categoria mais ingrata do ano — 1º lugar é o mais indigno.",
-      pior_personagem: "Os mais amados (ou não) das nossas reuniões — 1º lugar é o mais indigno.",
+      melhor_anime: "Ranking de todos os animes da Monkeyzada 2026! Pela primeira vez teremos 17 animes na lista, então muita atenção nos votos! Lembrando, ordene os 17 animes do melhor para o pior na sua opinião.",
+      anime_surpreendeu: "Aquele que chegou sem muita expectativa e entregou mais do que esperávamos (seja pela qualidade do anime ou pelas companhias que acompanharam conosco).",
+      melhor_protagonista: "He just like me FR!! Personagens que mais fizeram valer o cachê de protagonista.",
+      melhor_antagonista: "Pilantras, vagabundos, destruidores de sonhos, porém aura não falta neles.",
+      melhor_personagem: "Categoria mais difícil da história, boa sorte a todos os concorrentes e pensem muito bem nas suas escolhas.",
+      melhor_casal: "A melhor química da temporada, casais rodeados de amor fadados a se formarem em algum momento.",
+      melhor_mascote: "Nossos massacotes de 2026 by Chaves. ps: Temos um ser humano na votação, mundo cruel..",
+      melhor_abertura: "Categoria mais justa e com mais valor presente na nossa eleição. O botão do link leva direto pro respectivo vídeo presente numa playlist com todas as aberturas; caso prefira só abrir a playlist: [[LINK:https://www.youtube.com/playlist?list=PLNkA_YRf5cxc|Monkeyzada 2026 Openings]].",
+      melhor_encerramento: "Segunda categoria mais justa e com mais valor presente na nossa eleição. O botão do link leva direto pro respectivo vídeo presente numa playlist com todos os encerramentos; caso prefira só abrir a playlist: [[LINK:https://www.youtube.com/playlist?list=PLEUfmxVSXP5Y|Monkeyzada 2026 Endings]].",
+      anime_overrated: "Anime que tínhamos mais expectativas porém nos surpreendeu negativamente, não necessariamente sendo ruim. Lembrando que NÃO é o pior anime, mas sim o anime que entregou menos comparado ao que era esperado dele antes de começar a Monkeyzada.",
+      pior_protagonista: "He's not like me FR.. Categoria tava difícil de candidatos esse ano, me esforcei para mantê-la.",
+      pior_personagem: "Os mais amados e que trouxeram o sentimento de união para nossas reuniões. Votem com muito zelo, por favor.",
       pior_casal: "Às vezes o movimento incel/femcel tem um fundamento por trás.",
-      casal_100_namoradas: "Categoria nova! Escolha os novos casais favoritos da temporada.",
-      melhor_parente: "Categoria nova! Pais, mães e familiares que merecem reconhecimento.",
-      dublagem_summer_pockets: "Escolha seus personagens favoritos no contexto geral: gosto + dublagem.",
-      melhor_momento: "Os momentos mais lendários da call e da temporada.",
-      melhor_gif: "Os melhores GIFs que agraciaram o nosso grupo este ano.",
-      expressao_gil: "Os melhores termos utilizados na bolha — principalmente pelo Gil.",
-      mensagem_final: "Seu ranking já falou. Agora é a sua vez de pegar o microfone."
+      casal_100_namoradas: "Nova categoria: como o anime das 100 namoradas será acompanhado eternamente e vão ser muitos candidatos, vamos votar sempre nos novos casais da temporada! Escolha seus favoritos.",
+      melhor_parente: "Nova categoria: como tivemos muitos casos de adultos responsáveis que representam muito bem a imagem da família tradicional brasileira, resolvemos premiar os melhores presentes na Monkeyzada esse ano!\nSeguem os pais, mães e familiares que merecem reconhecimento.",
+      dublagem_summer_pockets: "Considerando todos os nossos momentos de Summer Pockets desse ano, trouxemos os maiores personagens! Votem de acordo com fator DUBLAGEM e fator GOSTO pelo personagem.\nTodos os personagens são belos, não quis deixar só fator dublagem nessa categoria pois achei que seria uma competição desnecessária já que o Island Kid C ganharia de lavada, dito isso escolham seus personagens favoritos no contexto geral (Gosto + melhor dublagem).",
+      melhor_momento: "Alguns dos momentos memoráveis que vivenciamos em 2026 (nem todos vivenciamos porém somos todos uma família então estamos sempre unidos!)",
+      melhor_gif: "Os melhores GIFs diretamente de Tel Aviv que agraciaram o nosso grupo este ano! Lembrando: clique na imagem para ver o GIF, fica melhor, maior e superior, dito isso, votem!",
+      expressao_gil: "Os melhores termos utilizados na bolha, principalmente do integrante Gil — alguns termos do dia a dia, outros que remetem a coisas grandiosas. Escolha sua favorita.",
+      mensagem_final: "Com isso chegamos ao fim! Deixo aqui um espaço livre para deixar uma mensagem, que será exposta sob o seu nome no final da premiação (espero que na próxima Monkeyzada em 2027, caso a preguiça não tenha tomado conta do meu ser, obrigado).\n\nAgradeço mais uma vez por um ano sensacional e que 2027 possamos viver momentos ainda mais memoráveis, já no aguardo do nosso encontro com a maior cantora da história do Japão no AF.."
     };
     const PLAYLISTS = {
       openings: "https://www.youtube.com/watch?v=9PZ3t1RD9Rk&list=PLNkA_YRf5cxc",
@@ -1293,7 +1447,29 @@
         .replace(/"/g, "&quot;");
     }
     function formatCategoryDesc(text) {
-      return escapeHtml(text).replace(/(https:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+      const links = [];
+      const tokenized = String(text || "").replace(
+        /\[\[LINK:(https?:\/\/[^|\]]+)\|([^\]]+)\]\]/g,
+        (_, url, label) => {
+          const token = `@@LINK_${links.length}@@`;
+          links.push({ url, label });
+          return token;
+        }
+      );
+
+      let out = escapeHtml(tokenized).replace(
+        /(https?:\/\/[^\s<]+)/g,
+        '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+      );
+
+      links.forEach(({ url, label }, i) => {
+        out = out.replace(
+          `@@LINK_${i}@@`,
+          `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`
+        );
+      });
+
+      return out;
     }
     function splitTitleAndAnime(title) {
       const m = title.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
@@ -1352,10 +1528,10 @@
       { id: "melhor_protagonista", name: "Melhor Protagonista", items: makeItems(["Kohaku Ichimura (In the Clear Moonlit Dusk)", "Charlie (The Darwin Incident)", "Coco (Witch Hat Atelier)", "Kuroe Akaishi (KAIJU GIRL CARAMELISE)", "Nia Liston (Nia Liston: The Merciless Maiden)", "Ume Mizunoe (Even the Student Council Has Its Holes!)"], { categoryId: "melhor_protagonista", fallbackLabel: "P" }) },
       { id: "melhor_antagonista", name: "Melhor Antagonista", items: makeItems(["Nai \"Mjão\" (TRIGUN STARGAZE)", "Takuto Ouji (In the Clear Moonlit Dusk)", "Rivera Feyerabend \"Obama\" (The Darwin Incident)", "Meifu no Ou (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)", "Arisa Fujimiya \"Pirralha\" (Young Ladies Don't Play Fighting Games)", "Shou Manao \"Jax\" (Magilumiere Magical Girls Inc. Season 2)"], { categoryId: "melhor_antagonista", fallbackLabel: "AN" }) },
       { id: "melhor_personagem", name: "Melhor Personagem", items: makeItems(["Milly Thompson (TRIGUN STARGAZE)", "Philip Graham (The Darwin Incident)", "Flatt Escardos (Fate/strange Fake)", "Morio (Rooster Fighter)", "Pity (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)", "Suguru Kouda (Kujima: Why Sing, When You Can Warble?)", "Qifrey \"Gojo\" (Witch Hat Atelier)", "Yuu Inui (Young Ladies Don't Play Fighting Games)", "Iroha Akasaka (Magilumiere Magical Girls Inc. Season 2)", "Yamame Yasashiki (The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 3)", "Manatsu Tomosato (KAIJU GIRL CARAMELISE)", "Yasuko Takane (FX Fighter Kurumi-chan)", "Shizuka Futari (Sasaki and Peeps Season 2)", "Lynokis Funk (Nia Liston: The Merciless Maiden)", "Arisu Terui (Even the Student Council Has Its Holes!)", "Hisako Kotobuki (Even the Student Council Has Its Holes!)", "Komaro Michinoku (Even the Student Council Has Its Holes!)", "Satomi Hiratsuka (Even the Student Council Has Its Holes!)"], { categoryId: "melhor_personagem", fallbackLabel: "C" }) },
-      { id: "melhor_casal", name: "Melhor Casal", items: makeItems(["Yoi + Ichimura (In the Clear Moonlit Dusk)", "Charlie + Lucy (The Darwin Incident)", "Keiji + Elizabeth (Rooster Fighter)", "Caixeta + Lammis (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)", "Aya + Mio (Young Ladies Don't Play Fighting Games)", "Kuroe + Arata (KAIJU GIRL CARAMELISE)", "Sasaki + Shizuka (Sasaki and Peeps Season 2)", "Ume + Hisako (Even the Student Council Has Its Holes!)"], { categoryId: "melhor_casal", fallbackLabel: "CP" }) },
+      { id: "melhor_casal", name: "Melhor Casal", items: makeItems(["Yoi + Ichimura (In the Clear Moonlit Dusk)", "Charlie + Lucy (The Darwin Incident)", "Keiji + Elizabeth (Rooster Fighter)", "Aya + Mio (Young Ladies Don't Play Fighting Games)", "Kuroe + Arata (KAIJU GIRL CARAMELISE)", "Sasaki + Shizuka (Sasaki and Peeps Season 2)", "Ume + Hisako (Even the Student Council Has Its Holes!)", "Ume + Michinoku (Even the Student Council Has Its Holes!)"], { categoryId: "melhor_casal", fallbackLabel: "CP" }) },
       { id: "melhor_mascote", name: "Melhor Mascote", items: makeItems(["Mãe do Charlie (The Darwin Incident)", "Lobão (Fate/strange Fake)", "Piyoko \"Pintinha\" (Rooster Fighter)", "Caixeta (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)", "Kujima (Kujima: Why Sing, When You Can Warble?)", "Fudemushi \"Lagarta Pincel\" (Witch Hat Atelier)", "Igni (Magilumiere Magical Girls Inc. Season 2)", "Jumbo King (KAIJU GIRL CARAMELISE)", "Piercarlo \"Peeps\" (Sasaki and Peeps Season 2)", "Komaro Michinoku (Even the Student Council Has Its Holes!)"], { categoryId: "melhor_mascote", fallbackLabel: "M" }) },
-      { id: "melhor_abertura", name: "Openings", items: makeItems(ANIMES_17, { categoryId: "melhor_abertura", videoKind: "openings", fallbackLabel: "OP" }) },
-      { id: "melhor_encerramento", name: "Endings", items: makeItems(ANIMES_17, { categoryId: "melhor_encerramento", videoKind: "endings", fallbackLabel: "ED" }) },
+      { id: "melhor_abertura", name: "Melhor Opening", items: makeItems(ANIMES_17, { categoryId: "melhor_abertura", videoKind: "openings", fallbackLabel: "OP" }) },
+      { id: "melhor_encerramento", name: "Melhor Ending", items: makeItems(ANIMES_17, { categoryId: "melhor_encerramento", videoKind: "endings", fallbackLabel: "ED" }) },
       { id: "anime_overrated", name: "Anime Overrated", items: makeItems(["TRIGUN STARGAZE", "Rooster Fighter", "Kujima: Why Sing, When You Can Warble?", "FX Fighter Kurumi-chan", "Devils' Crest"], { categoryId: "anime_overrated", fallbackLabel: "OV" }) },
       { id: "pior_protagonista", name: "Pior Protagonista", items: makeItems(["Vash the Stampede (TRIGUN STARGAZE)", "Arata Kouda (Kujima: Why Sing, When You Can Warble?)", "Kurumi Fukuga (FX Fighter Kurumi-chan)", "Yuuma Ashihara (Devils' Crest)"], { categoryId: "pior_protagonista", fallbackLabel: "PP" }) },
       { id: "pior_personagem", name: "Pior Personagem", items: makeItems(["Sulream (Reborn as a Vending Machine, I Now Wander the Dungeon Season 3)", "Agott Arkrome (Witch Hat Atelier)", "Akane Makino (Magilumiere Magical Girls Inc. Season 2)", "Chiyo Iin (The 100 Girlfriends Who Really, Really, Really, Really, REALLY Love You Season 3)", "Mochiko Kogane (FX Fighter Kurumi-chan)", "Mebuki Yamashi (FX Fighter Kurumi-chan)", "Tan Otori (Even the Student Council Has Its Holes!)", "Teruki Sugamo (Devils' Crest)"], { categoryId: "pior_personagem", fallbackLabel: "PC" }) },
@@ -1369,11 +1545,45 @@
       { id: "mensagem_final", name: "Mensagem final", items: [] }
     ];
 
-    const DRAFT_KEY = "maw_iii_2026_draft_v10";
+    const DRAFT_KEY = "maw_iii_2026_draft_v11";
     let state = loadDraft(), activeTab = 0, viewMode = "list", dragFrom = null;
     let bgmIndex = 0, bgmEnabled = false, bgmInitialized = false;
-    let confirmedReceipt = null;
+    const RECEIPT_KEY = "maw_iii_2026_last_receipt";
+    const SENT_NICKS_KEY = "maw_iii_2026_sent_nicks";
+    let confirmedReceipt = loadLastReceipt();
     let isViewingConfirmation = false;
+    let lastModalTrigger = null;
+
+    function loadLastReceipt() {
+      try {
+        const raw = localStorage.getItem(RECEIPT_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+    function loadSentNicks() {
+      try {
+        const raw = localStorage.getItem(SENT_NICKS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+    function recordSentNick(nick) {
+      const normalized = nick.trim().toLowerCase();
+      if (!normalized) return;
+      const list = loadSentNicks();
+      if (!list.includes(normalized)) {
+        list.push(normalized);
+        localStorage.setItem(SENT_NICKS_KEY, JSON.stringify(list));
+      }
+    }
+    function hasSentNick(nick) {
+      const normalized = (nick || "").trim().toLowerCase();
+      if (!normalized) return false;
+      return loadSentNicks().includes(normalized);
+    }
 
     function cloneDefault() {
       return { voter: "", finalMessage: "", visited: [0], statuses: {}, categories: CATEGORIES.map(c => ({ id: c.id, name: c.name, items: c.items.map(it => ({ ...it, imgFallbacks: [...(it.imgFallbacks || [])] })) })) };
@@ -1399,7 +1609,7 @@
       try { const raw = localStorage.getItem(DRAFT_KEY); if (!raw) return cloneDefault(); const p = JSON.parse(raw); return p.categories?.length ? syncDraftOverrides(p) : cloneDefault(); }
       catch { return cloneDefault(); }
     }
-    function markVisited(idx) { if (!state.visited.includes(idx)) state.visited.push(idx); const id = state.categories[idx]?.id; if (id && !state.statuses[id]) state.statuses[id] = "done"; }
+    function markVisited(idx) { if (!state.visited.includes(idx)) state.visited.push(idx); }
     function toggleCategoryStatus(idx) { const id = state.categories[idx]?.id; if (!id) return; state.statuses[id] = state.statuses[id] === "pending" ? "done" : "pending"; saveDraft(); render(); }
     function saveDraft() { const el = document.getElementById("voter-name"); if (el) state.voter = el.value; localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); updateMessagePreview(); }
     function saveFinalMessage() { state.finalMessage = document.getElementById("final-message-input").value; localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); updateMessagePreview(); }
@@ -1409,13 +1619,35 @@
       const nick = (state.voter || document.getElementById("voter-name")?.value || "").trim();
       a.textContent = nick ? (nick.startsWith("@") ? nick : `@${nick}`) : "@seu_nick";
       q.textContent = (state.finalMessage || "").trim() || "Sua mensagem aparecerá aqui no final da premiação.";
+      const dupEl = document.getElementById("dup-warning");
+      if (dupEl) {
+        if (hasSentNick(nick)) {
+          dupEl.textContent = `Atenção: já houve uma tentativa de envio com "${nick}" neste navegador. Reenviar pode duplicar o voto na planilha.`;
+          dupEl.classList.remove("hidden");
+        } else {
+          dupEl.classList.add("hidden");
+        }
+      }
     }
     function resetDraft() {
-      if (!confirm("Voltar a ordem original de todas as categorias?")) return;
-      state = cloneDefault(); confirmedReceipt = null; isViewingConfirmation = false;
-      document.getElementById("download-txt-btn").classList.add("hidden");
-      document.getElementById("voter-name").value = ""; document.getElementById("final-message-input").value = "";
-      localStorage.removeItem(DRAFT_KEY); render();
+      const cat = state.categories[activeTab];
+      if (!cat || cat.id === "mensagem_final") return;
+      if (!confirm(`Restaurar a ordem original de "${cat.name}" e marcar para revisão?`)) return;
+      const defCat = CATEGORIES.find(c => c.id === cat.id);
+      if (defCat) {
+        cat.items = defCat.items.map(it => ({ ...it, imgFallbacks: [...(it.imgFallbacks || [])] }));
+      }
+      state.statuses[cat.id] = "pending";
+      saveDraft();
+      render();
+    }
+    function clearAllDraft() {
+      if (!confirm("Apagar TODO o rascunho local (nick, recado e ordem de todas as categorias)?")) return;
+      state = cloneDefault();
+      document.getElementById("voter-name").value = "";
+      document.getElementById("final-message-input").value = "";
+      localStorage.removeItem(DRAFT_KEY);
+      render();
     }
     function setViewMode(mode) { viewMode = mode; document.getElementById("view-list-btn").classList.toggle("active", mode === "list"); document.getElementById("view-grid-btn").classList.toggle("active", mode === "grid"); render(); }
 
@@ -1478,19 +1710,39 @@
     }
     function hideHoverPreview() { const vid = document.getElementById("hover-preview-video"); if (vid) vid.pause(); document.getElementById("hover-preview").classList.add("hidden"); }
 
-    function openMediaModal(title, src, mp4Url = "", youtubeUrl = "") {
+    function openMediaModal(title, src, mp4Url = "", youtubeUrl = "", triggerEl = null) {
       hideHoverPreview();
+      lastModalTrigger = triggerEl || document.activeElement;
+      const dialog = document.getElementById("media-modal");
       const body = document.getElementById("media-modal-body");
       document.getElementById("media-modal-title").textContent = title;
       const url = (src || "").toLowerCase().endsWith(".mp4") ? src : (mp4Url || src);
       const mediaEl = (url || "").toLowerCase().endsWith(".mp4")
         ? `<video src="${url}" autoplay loop muted playsinline controls style="width:100%;max-height:65vh;border-radius:4px;background:#221B25;"></video>`
         : `<img src="${src}" alt="${escapeHtml(title)}" style="width:100%;max-height:65vh;object-fit:contain;border-radius:4px;background:var(--surface-muted);" />`;
-      const ytAction = youtubeUrl ? `<a class="yt-btn" href="${youtubeUrl}" target="_blank" rel="noopener noreferrer">▶ Vídeo</a>` : `<span></span>`;
-      body.innerHTML = `${mediaEl}<div class="modal-footer-meta"><span>Mesmo painel para capa, GIF ou MP4</span>${ytAction}</div>`;
-      document.getElementById("media-modal").classList.remove("hidden");
+      const ytAction = youtubeUrl ? `<a class="yt-btn" href="${youtubeUrl}" target="_blank" rel="noopener noreferrer">Abrir no YouTube ↗</a>` : `<span></span>`;
+      body.innerHTML = `${mediaEl}<div class="modal-footer-meta"><span></span>${ytAction}</div>`;
+      if (typeof dialog.showModal === "function") {
+        if (!dialog.open) dialog.showModal();
+      } else {
+        dialog.setAttribute("open", "");
+      }
     }
-    function closeMediaModal() { const body = document.getElementById("media-modal-body"); body.querySelector("video")?.pause(); body.innerHTML = ""; document.getElementById("media-modal").classList.add("hidden"); }
+    function closeMediaModal() {
+      const dialog = document.getElementById("media-modal");
+      const body = document.getElementById("media-modal-body");
+      body.querySelector("video")?.pause();
+      body.innerHTML = "";
+      if (typeof dialog.close === "function" && dialog.open) {
+        dialog.close();
+      } else {
+        dialog.removeAttribute("open");
+      }
+      if (lastModalTrigger && typeof lastModalTrigger.focus === "function") {
+        lastModalTrigger.focus();
+      }
+      lastModalTrigger = null;
+    }
 
     function renderIntroCategories() {
       const list = document.getElementById("intro-cat-list");
@@ -1517,8 +1769,13 @@
             const p = splitTitleAndAnime(it.title);
             return `<div class="podium-row"><span class="podium-pos">${i + 1}º</span><div><span>${escapeHtml(p.main)}</span>${p.anime ? `<span class="podium-sub-side">${escapeHtml(p.anime)}</span>` : ""}</div></div>`;
           }).join("");
-      const done = state.categories.filter(c => state.statuses[c.id] === "done").length;
-      document.getElementById("progress-kicker").textContent = `${done}/${state.categories.length} concluídas`;
+      const rankingCats = state.categories.filter(c => c.id !== "mensagem_final");
+      const done = rankingCats.filter(c => state.statuses[c.id] === "done").length;
+      document.getElementById("progress-kicker").textContent = `${done}/19 categorias concluídas`;
+      const mobSel = document.getElementById("mobile-cat-select");
+      if (mobSel) {
+        mobSel.innerHTML = state.categories.map((c, idx) => `<option value="${idx}"${idx === activeTab ? " selected" : ""}>${String(idx + 1).padStart(2, "0")} - ${escapeHtml(c.name)}</option>`).join("");
+      }
       document.getElementById("quick-cats").innerHTML = state.categories.map((c, idx) => {
         const st = state.statuses[c.id] || "none", icon = st === "done" ? "✓" : st === "pending" ? "🕒" : "○";
         return `<div class="quick-row"><button type="button" class="quick-btn${idx === activeTab ? " active" : ""}" onclick="goToCategory(${idx})"><span>${String(idx + 1).padStart(2, "0")} ${escapeHtml(c.name)}</span></button><button type="button" class="status-toggle-btn ${st === "done" ? "done" : st === "pending" ? "pending" : ""}" onclick="toggleCategoryStatus(${idx})">${icon}</button></div>`;
@@ -1543,11 +1800,14 @@
 
     function render() {
       hideHoverPreview();
+      closeRankMenu(false);
       const cat = state.categories[activeTab];
       if (!cat) return;
 
-      document.getElementById("confirm-layout").classList.toggle("hidden", !isViewingConfirmation || !confirmedReceipt);
-      document.getElementById("topbar-stage").textContent = isViewingConfirmation
+      const showConfirm = isViewingConfirmation && !!confirmedReceipt;
+      document.getElementById("confirm-layout").classList.toggle("hidden", !showConfirm);
+      document.getElementById("voting-stage").classList.toggle("hidden", showConfirm);
+      document.getElementById("topbar-stage").textContent = showConfirm
         ? "Edição 2026 / Confirmação"
         : `Edição 2026 / ${cat.name}`;
 
@@ -1570,6 +1830,7 @@
       document.getElementById("cat-desc").innerHTML = formatCategoryDesc(CATEGORY_DESCRIPTIONS[cat.id] || "");
       document.getElementById("col-bar-right").textContent = isVideo ? "Clique na mídia para ampliar · ▶ Vídeo" : "Clique na mídia para ampliar";
 
+      document.getElementById("stage-banner").classList.toggle("hidden", !isMsg);
       document.getElementById("view-toggle").classList.toggle("hidden", isMsg);
       document.getElementById("col-bar").classList.toggle("hidden", isMsg);
       document.getElementById("reset-btn").classList.toggle("hidden", isMsg);
@@ -1592,17 +1853,22 @@
           row.draggable = true;
 
           const opts = cat.items.map((_, posIdx) => `<option value="${posIdx}" ${posIdx === idx ? "selected" : ""}>${posIdx + 1}º lugar</option>`).join("");
-          const rankHtml = `<div class="rank-wrap" title="Alterar posição"><div class="rank">${idx + 1}º</div><select class="rank-select" onchange="moveToPosition(${idx},Number(this.value))">${opts}</select></div>`;
-          const ytHtml = isVideo ? `<a class="yt-btn ${item.youtubeUrl ? "" : "disabled"}" href="${item.youtubeUrl || "#"}" target="_blank" rel="noopener noreferrer">▶ Vídeo</a>` : "";
+          const rankHtml = `<div class="rank-wrap" data-rank-idx="${idx}" title="Alterar posição">
+            <button type="button" class="rank-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Alterar posição de ${escapeHtml(item.title)} (atual ${idx + 1}º)" onclick="toggleRankMenu(event, ${idx}, this)" onkeydown="handleRankTriggerKey(event, ${idx}, this)">
+              <div class="rank">${idx + 1}º</div>
+            </button>
+            <select class="rank-select" aria-label="Posição de ${escapeHtml(item.title)}" onchange="moveToPosition(${idx},Number(this.value))">${opts}</select>
+          </div>`;
           const fb = encodeURIComponent(JSON.stringify(item.imgFallbacks || []));
 
           const encodedTitle = encodeURIComponent(item.title);
           const encodedMp4 = encodeURIComponent(item.mp4Url || "");
           const encodedYt = encodeURIComponent(item.youtubeUrl || "");
+          const ytHtml = isVideo ? `<a class="yt-btn ${item.youtubeUrl ? "" : "disabled"}" href="${item.youtubeUrl || "#"}" target="_blank" rel="noopener noreferrer">▶ Vídeo</a>` : "";
 
           const mediaHtml = item.mp4Url
-            ? `<video class="thumb-media${isVideo ? " thumb-video" : ""}" src="${item.mp4Url}" loop muted playsinline preload="metadata" data-title="${encodedTitle}" data-mp4="${encodedMp4}" data-yt="${encodedYt}" onclick="openMediaModal(decodeURIComponent(this.dataset.title),this.currentSrc||this.src,decodeURIComponent(this.dataset.mp4),decodeURIComponent(this.dataset.yt))" onmouseenter="showHoverPreview(event,this.currentSrc||this.src,decodeURIComponent(this.dataset.title),false,decodeURIComponent(this.dataset.mp4))" onmousemove="moveHoverPreview(event)" onmouseleave="hideHoverPreview()"></video>`
-            : `<img class="thumb${isVideo ? " thumb-video" : ""}" src="${item.img}" alt="${escapeHtml(item.title)}" loading="lazy" data-fallbacks="${fb}" data-title="${encodedTitle}" data-mp4="${encodedMp4}" data-yt="${encodedYt}" data-video="${isVideo ? "1" : "0"}" onclick="openMediaModal(decodeURIComponent(this.dataset.title),this.currentSrc||this.src,decodeURIComponent(this.dataset.mp4),decodeURIComponent(this.dataset.yt))" onmouseenter="showHoverPreview(event,this.currentSrc||this.src,decodeURIComponent(this.dataset.title),this.dataset.video==='1',decodeURIComponent(this.dataset.mp4))" onmousemove="moveHoverPreview(event)" onmouseleave="hideHoverPreview()" onerror="handleImgError(this,this.dataset.fallbacks)" />`;
+            ? `<button type="button" class="thumb-btn" aria-label="Ampliar mídia de ${escapeHtml(item.title)}" data-title="${encodedTitle}" data-mp4="${encodedMp4}" data-yt="${encodedYt}" onclick="openMediaModal(decodeURIComponent(this.dataset.title),decodeURIComponent(this.dataset.mp4),decodeURIComponent(this.dataset.mp4),decodeURIComponent(this.dataset.yt),this)" onmouseenter="showHoverPreview(event,decodeURIComponent(this.dataset.mp4),decodeURIComponent(this.dataset.title),false,decodeURIComponent(this.dataset.mp4))" onmousemove="moveHoverPreview(event)" onmouseleave="hideHoverPreview()"><video class="thumb-media${isVideo ? " thumb-video" : ""}" src="${item.mp4Url}" loop muted playsinline preload="metadata"></video></button>`
+            : `<button type="button" class="thumb-btn" aria-label="Ampliar mídia de ${escapeHtml(item.title)}" data-title="${encodedTitle}" data-mp4="${encodedMp4}" data-yt="${encodedYt}" data-video="${isVideo ? "1" : "0"}" onclick="const img=this.querySelector('img');openMediaModal(decodeURIComponent(this.dataset.title),img?(img.currentSrc||img.src):'',decodeURIComponent(this.dataset.mp4),decodeURIComponent(this.dataset.yt),this)" onmouseenter="const img=this.querySelector('img');showHoverPreview(event,img?(img.currentSrc||img.src):'',decodeURIComponent(this.dataset.title),this.dataset.video==='1',decodeURIComponent(this.dataset.mp4))" onmousemove="moveHoverPreview(event)" onmouseleave="hideHoverPreview()"><img class="thumb${isVideo ? " thumb-video" : ""}" src="${item.img}" alt="${escapeHtml(item.title)}" loading="lazy" data-fallbacks="${fb}" onerror="handleImgError(this,this.dataset.fallbacks)" /></button>`;
 
           const p = splitTitleAndAnime(item.title);
           const metaHtml = `<div class="meta"><div class="title">${escapeHtml(p.main)}${p.anime ? `<span class="title-anime">${escapeHtml(p.anime)}</span>` : ""}</div>${item.sub ? `<div class="sub">${escapeHtml(item.sub)}</div>` : ""}</div>`;
@@ -1633,6 +1899,129 @@
     function prevCategory() { if (activeTab > 0) goToCategory(activeTab - 1); }
     function nextCategory() { if (activeTab < state.categories.length - 1) goToCategory(activeTab + 1); }
     function move(idx, d) { const items = state.categories[activeTab].items, t = idx + d; if (t < 0 || t >= items.length) return; [items[idx], items[t]] = [items[t], items[idx]]; saveDraft(); render(); }
+    let openRankMenuState = null;
+
+    function closeRankMenu(restoreFocus = false) {
+      const current = openRankMenuState;
+      openRankMenuState = null;
+      document.querySelectorAll(".rank-menu").forEach(el => el.remove());
+      document.querySelectorAll(".rank-trigger[aria-expanded=\"true\"]").forEach(el => el.setAttribute("aria-expanded", "false"));
+      if (restoreFocus && current && current.trigger && current.trigger.isConnected) {
+        current.trigger.focus();
+      }
+    }
+
+    function toggleRankMenu(event, idx, triggerEl) {
+      event.stopPropagation();
+      if (window.matchMedia("(max-width: 820px)").matches) return;
+      const cat = state.categories[activeTab];
+      if (!cat || cat.id === "mensagem_final") return;
+
+      if (openRankMenuState && openRankMenuState.idx === idx) {
+        closeRankMenu(false);
+        return;
+      }
+
+      closeRankMenu(false);
+      const wrap = triggerEl.closest(".rank-wrap");
+      if (!wrap) return;
+
+      const menu = document.createElement("div");
+      menu.className = "rank-menu";
+      menu.setAttribute("role", "listbox");
+      menu.setAttribute("aria-label", `Posições para ${cat.items[idx].title}`);
+
+      const optionEls = cat.items.map((item, posIdx) => {
+        const opt = document.createElement("button");
+        opt.type = "button";
+        opt.setAttribute("role", "option");
+        const isCurrent = posIdx === idx;
+        opt.setAttribute("aria-selected", isCurrent ? "true" : "false");
+        opt.className = `rank-option${isCurrent ? " is-current" : ""}`;
+        opt.innerHTML = `<span>${posIdx + 1}º lugar</span><span>${isCurrent ? "✓" : ""}</span>`;
+        opt.addEventListener("click", e => {
+          e.stopPropagation();
+          selectRankPosition(idx, posIdx);
+        });
+        opt.addEventListener("keydown", e => handleRankOptionKey(e, idx, posIdx, optionEls));
+        menu.appendChild(opt);
+        return opt;
+      });
+
+      wrap.appendChild(menu);
+      triggerEl.setAttribute("aria-expanded", "true");
+      openRankMenuState = { idx, trigger: triggerEl, menu };
+
+      const activeOpt = optionEls[idx] || optionEls[0];
+      if (activeOpt) {
+        activeOpt.focus();
+        activeOpt.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function handleRankTriggerKey(event, idx, triggerEl) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleRankMenu(event, idx, triggerEl);
+      } else if (event.key === "Escape") {
+        closeRankMenu(true);
+      }
+    }
+
+    function handleRankOptionKey(event, fromIdx, posIdx, optionEls) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        closeRankMenu(true);
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        event.stopPropagation();
+        const next = optionEls[(posIdx + 1) % optionEls.length];
+        next?.focus();
+        next?.scrollIntoView({ block: "nearest" });
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        event.stopPropagation();
+        const prev = optionEls[(posIdx - 1 + optionEls.length) % optionEls.length];
+        prev?.focus();
+        prev?.scrollIntoView({ block: "nearest" });
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        optionEls[0]?.focus();
+      } else if (event.key === "End") {
+        event.preventDefault();
+        optionEls[optionEls.length - 1]?.focus();
+      } else if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        event.stopPropagation();
+        selectRankPosition(fromIdx, posIdx);
+      }
+    }
+
+    function selectRankPosition(fromIdx, toIdx) {
+      moveToPosition(fromIdx, toIdx);
+      const listEl = document.getElementById("list");
+      const targetRow = listEl?.children?.[toIdx];
+      const nextTrigger = targetRow?.querySelector(".rank-trigger");
+      openRankMenuState = null;
+      if (nextTrigger && typeof nextTrigger.focus === "function") {
+        nextTrigger.focus();
+      }
+    }
+
+    document.addEventListener("click", e => {
+      if (openRankMenuState && !e.target.closest(".rank-wrap")) {
+        closeRankMenu(false);
+      }
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && openRankMenuState) {
+        e.preventDefault();
+        closeRankMenu(true);
+      }
+    });
+
     function moveToPosition(fromIdx, toIdx) { const items = state.categories[activeTab].items; if (Number.isNaN(toIdx) || toIdx < 0 || toIdx >= items.length || fromIdx === toIdx) return; const [m] = items.splice(fromIdx, 1); items.splice(toIdx, 0, m); saveDraft(); render(); }
 
     function buildVotesTxt(payload) {
@@ -1658,7 +2047,7 @@
       const thumbByTitle = new Map((animeStateCat?.items || []).map(it => [it.title, it.img]));
 
       const nickFmt = payload.voter.startsWith("@") ? payload.voter : `@${payload.voter}`;
-      document.getElementById("confirm-lead").textContent = `Valeu, ${payload.voter}. Nos vemos na cerimônia da Monkeyzada.`;
+      document.getElementById("confirm-lead").textContent = `Valeu, ${payload.voter}. Seu voto foi enviado para a planilha da Monkeyzada. Recomendamos baixar a cópia .txt abaixo como comprovante.`;
       document.getElementById("confirm-voter").textContent = nickFmt;
       document.getElementById("confirm-date").textContent = `${new Date(payload.submittedAt).toLocaleString("pt-BR")} (BRT)`;
       document.getElementById("confirm-top3").innerHTML = [0, 1, 2].map(i => {
@@ -1679,6 +2068,13 @@
         msg.textContent = "Preencha seu nick antes de enviar.";
         msg.className = "msg warn";
         return;
+      }
+
+      const rankingCats = state.categories.filter(c => c.id !== "mensagem_final");
+      const incompleteCount = rankingCats.filter(c => state.statuses[c.id] !== "done").length;
+      if (incompleteCount > 0) {
+        const proceed = confirm(`Você ainda tem ${incompleteCount} de 19 categoria(s) não marcada(s) como concluída(s). Deseja enviar mesmo assim?`);
+        if (!proceed) return;
       }
 
       const payload = {
@@ -1706,11 +2102,12 @@
           body: JSON.stringify(payload)
         });
         confirmedReceipt = payload;
+        localStorage.setItem(RECEIPT_KEY, JSON.stringify(payload));
+        recordSentNick(voter);
         isViewingConfirmation = true;
         renderConfirmationSnapshot(confirmedReceipt);
-        downloadConfirmedTxt();
         document.getElementById("download-txt-btn").classList.remove("hidden");
-        msg.textContent = `Votos de ${voter} registrados na planilha. Bloco de notas (.txt) baixado.`;
+        msg.textContent = `Votos de ${voter} enviados com sucesso! Baixe sua cópia .txt na tela de confirmação.`;
         msg.className = "msg ok";
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1724,7 +2121,10 @@
       }
     }
 
-    document.addEventListener("keydown", e => { if (e.key === "Escape") closeMediaModal(); });
+    const mediaDialogEl = document.getElementById("media-modal");
+    mediaDialogEl.addEventListener("cancel", e => { e.preventDefault(); closeMediaModal(); });
+    mediaDialogEl.addEventListener("click", e => { if (e.target === mediaDialogEl) closeMediaModal(); });
+    if (confirmedReceipt) document.getElementById("download-txt-btn").classList.remove("hidden");
     renderIntroCategories();
     render();
   </script>
